@@ -856,7 +856,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v52.7（手術紀錄：麻醫統計、跟全程）</div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v52.8（作廢按鈕、匯入時抓出報表沒有的單號）</div>
   </div>
 
   <script>
@@ -876,7 +876,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v52.7';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v52.8';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -2830,6 +2830,7 @@
 
     function renderFdPreview_(s, done) {
       const box = document.getElementById('fdPreview');
+      if (!s.blocked) renderFdMissing_(s.missing);
       const list = function (title, arr, red) {
         if (!arr || !arr.length) return '';
         return '<div class="group-title">' + title + ' <span class="count-pill' + (red ? ' red' : '') + '">' + arr.length + '</span></div>' +
@@ -2866,7 +2867,8 @@
         fdParsed = null; perfStale = true; showToast('櫃台日報匯入完成');
         importDone_('fdFile', 'fdPreview', '<b>' + esc(br) + '</b>　共 ' + s.rows + ' 列、新增 ' + s.creates +
           (s.corrections && s.corrections.length ? '　⚠️ 更正人員輸入 ' + s.corrections.length + ' 筆' : '') +
-          (s.suspects ? '　⚠️ 疑似重複 ' + s.suspects + ' 組（到「✅ 待處理」確認）' : ''), detail);
+          (s.suspects ? '　⚠️ 疑似重複 ' + s.suspects + ' 組（到「✅ 待處理」確認）' : '') +
+          (s.missing && s.missing.length ? '　⚠️ 報表裡已經沒有的單號 ' + s.missing.length + ' 張（請在上方確認作廢）' : ''), detail);
       })
         .withFailureHandler(function (err) { btn.disabled = false; btn.innerHTML = '<span>確認匯入</span>'; showToast(err.message); })
         .importFrontDesk(fdReq_(false));
@@ -4223,7 +4225,8 @@
             (t.adminFix ? ' <span class="pay-tag">已修正</span>' : '') + '</div>' +
             '<div class="row-meta">' + esc(t.date) + '　' + esc(t.branch) + '　單號 ' + esc(t.receipt || '－') + '　' + esc(t.payType) + '　負責：' + esc(t.staff) +
             '<br>登錄：' + esc(t.enteredBy || '') + '　' + esc(t.recon || '') + '</div></div>' +
-            '<button class="mini-btn brown" data-i="' + i + '" onclick="editTxUI(this.dataset.i)">修正</button></div><div id="fxEdit' + i + '"></div></div>';
+            '<div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;"><button class="mini-btn brown" data-i="' + i + '" onclick="editTxUI(this.dataset.i)">修正</button>' +
+            '<button class="mini-btn grey" data-i="' + i + '" onclick="voidTxUI(this.dataset.i)">作廢這筆</button></div></div><div id="fxEdit' + i + '"></div></div>';
         }).join('') : '<div class="empty">找不到符合的紀錄。</div>';
       }).withFailureHandler(function (err) { box.innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; })
         .adminFindTx(document.getElementById('fxKey').value);
@@ -4240,6 +4243,48 @@
           (t.internal ? ' checked' : '') + '> 內部單（員購等，不算顧客人數）</label>' +
         '<label>修正原因（必填）</label><input type="text" id="fxReason" placeholder="例如：櫃台金額打錯，正確為 12,999">' +
         '<button type="button" class="primary-btn" id="fxBtn" style="margin-top:12px; box-shadow:none;" data-i="' + i + '" onclick="saveTxFixUI(this.dataset.i)"><span>儲存修正</span></button></div>';
+    }
+
+    // 作廢：這筆不計算業績（例如單號打錯、已用正確單號重新匯入）
+    function voidTxUI(i) {
+      const t = fxRows[Number(i)];
+      const reason = prompt('作廢「' + t.date + '　' + t.name + '　' + money(t.amount) + '　單號 ' + (t.receipt || '－') + '」？\n作廢後這筆不計算業績。\n\n請填原因（例如：單號打錯，已改成 003282）', '');
+      if (reason === null) return;
+      if (!reason.trim()) { showToast('請填作廢原因'); return; }
+      api().withSuccessHandler(function () { showToast('✅ 已作廢，這筆不再計算業績'); perfStale = true; findTxUI(); })
+        .withFailureHandler(function (err) { showToast(err.message); })
+        .resolveDuplicate({ voids: [{ row: t.row, id: t.id }], reviews: [], reason: reason.trim(), label: '管理員作廢' });
+    }
+
+    // 匯入櫃台日報：報表裡已經沒有的單號（之前匯入過，這次檔案裡找不到）
+    let fdMissing = [];
+    function renderFdMissing_(arr) {
+      fdMissing = arr || [];
+      let box = document.getElementById('fdMissing');
+      const prev = document.getElementById('fdPreview');
+      if (!box && prev) { box = document.createElement('div'); box.id = 'fdMissing'; prev.parentNode.insertBefore(box, prev); }
+      if (!box) return;
+      if (!fdMissing.length) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="sub-panel" style="margin:8px 0; background:#FBE3E0; border:1px solid #E8B4AC;">' +
+        '<div class="group-title" style="margin-top:0;">⚠️ 報表裡已經沒有的單號 <span class="count-pill red">' + fdMissing.length + '</span></div>' +
+        '<div class="row-meta">這段日期之前從櫃台日報匯入過，但這次的報表裡找不到這些單號（常見原因：單號改過、這張單刪掉了）。它們還在計算業績，確認不要就作廢。</div>' +
+        fdMissing.map(function (x, i) {
+          return '<label style="display:flex; align-items:center; gap:8px; font-weight:400; margin-top:6px;"><input type="checkbox" class="fdmChk" value="' + i + '" checked style="width:18px; height:18px;">' +
+            esc(x.date.slice(5).replace('-', '/')) + '　' + esc(x.name) + '　' + money(x.amount) + '　單號 ' + esc(x.receipt) + '　' + esc(x.staff) + '</label>';
+        }).join('') +
+        '<button type="button" class="mini-btn" style="margin-top:8px;" onclick="voidFdMissing_(this)">作廢勾選的單</button></div>';
+    }
+    function voidFdMissing_(btn) {
+      const pick = Array.prototype.slice.call(document.querySelectorAll('.fdmChk:checked')).map(function (c) { return fdMissing[Number(c.value)]; });
+      if (!pick.length) { showToast('請勾選要作廢的單'); return; }
+      if (!confirm('確定作廢這 ' + pick.length + ' 張單？作廢後不計算業績。')) return;
+      btn.disabled = true;
+      api().withSuccessHandler(function () {
+        showToast('✅ 已作廢 ' + pick.length + ' 張單');
+        perfStale = true;
+        renderFdMissing_(fdMissing.filter(function (x) { return pick.indexOf(x) === -1; }));
+      }).withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); })
+        .resolveDuplicate({ voids: pick.map(function (x) { return { row: x.row, id: x.id }; }), reviews: [], reason: '櫃台日報裡已經沒有這個單號', label: '管理員作廢' });
     }
 
     function saveTxFixUI(i) {
