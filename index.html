@@ -856,7 +856,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v52.9（業績目標依店別排序）</div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v53.0（麻醫顏色、診所底色）</div>
   </div>
 
   <script>
@@ -876,7 +876,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v52.9';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v53.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -3225,6 +3225,23 @@
         .getSurgeries({ month: kn.month, q: kn.q, suit: kn.suit, redo: kn.redo, anes: kn.anes, staff: kn.staff, clinic: kn.clinic, doctor: kn.doctor, mayi: kn.mayi });
     }
     function knSet_(k, v) { kn[k] = v; loadKnife_(); }
+    // 每位麻醫固定一個顏色（程麻醫＝紫色，其他人依名字自動分配，每次都一樣）
+    const KN_MAYI_COLORS = ['#1F5FAD', '#0E7C86', '#B26A00', '#5D4037', '#3949AB', '#00897B', '#6D4C41'];   // 避開紅色系，免得跟「跟全程」搞混
+    function knMayiColor_(n) {
+      if (/^程/.test(n)) return '#6A1FB0';
+      if (/未寫姓/.test(n)) return '#8C8C8C';
+      let h = 0;
+      for (let i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 9973;
+      return KN_MAYI_COLORS[h % KN_MAYI_COLORS.length];
+    }
+    // 診所底色：長安＝鵝黃、板橋＝綠、新竹＝藍
+    function knClinicTag_(c) {
+      const s = String(c || '').replace('診所', '');
+      const st = /長安/.test(s) ? 'background:#FCE7A8; color:#7A5200; border:1px solid #F2CF6B;' :
+        /板橋/.test(s) ? 'background:#D4EDC9; color:#2E6B2E; border:1px solid #A9D69A;' :
+        /新竹/.test(s) ? 'background:#D6E6F7; color:#1F4E79; border:1px solid #A9C8EA;' : 'background:#EFEAE4; color:var(--text-muted); border:1px solid var(--border);';
+      return '<span style="' + st + ' border-radius:999px; padding:3px 12px; font-size:13.5px; font-weight:700; white-space:nowrap;">' + esc(s) + '</span>';
+    }
     function knTag_(t, bg) { return '<span style="margin-left:6px; font-size:12.5px; background:' + bg + '; color:#fff; border-radius:999px; padding:2px 8px; vertical-align:2px;">' + t + '</span>'; }
     // ◀ ▶：照選單順序換上一位／下一位（從「全部」開始按 ▶ 是第一位）
     function knStep_(k, d) {
@@ -3271,15 +3288,15 @@
           '<div class="group-title">執刀醫師</div><div class="jump-links">' + chips(r.byDoctor) + '</div>' +
           ((r.byMayi || []).length ? '<div class="group-title">麻醫（跟全程費用不同，分開算）</div><table style="width:100%; border-collapse:collapse; font-size:14px;">' +
             '<tr style="color:var(--text-muted);"><td style="padding:4px 6px;">麻醫</td><td style="padding:4px 6px; text-align:right; color:#C0392B;">跟全程</td><td style="padding:4px 6px; text-align:right;">一般</td><td style="padding:4px 6px; text-align:right;">合計</td></tr>' +
-            r.byMayi.map(function (x) { return '<tr style="border-top:1px solid var(--border);"><td style="padding:4px 6px;">' + esc(x.name) + '</td><td style="padding:4px 6px; text-align:right; color:#C0392B;">' + x.full +
+            r.byMayi.map(function (x) { return '<tr style="border-top:1px solid var(--border);"><td style="padding:4px 6px;">' + knTag_('🩺 ' + esc(x.name), knMayiColor_(x.name)).replace('margin-left:6px; ', '') + '</td><td style="padding:4px 6px; text-align:right; color:#C0392B;">' + x.full +
               '</td><td style="padding:4px 6px; text-align:right;">' + x.normal + '</td><td style="padding:4px 6px; text-align:right;"><b>' + x.n + '</b></td></tr>'; }).join('') + '</table>' : '') +
           '</details>' +
           '<button type="button" class="mini-btn grey" style="margin-bottom:8px;" onclick="exportKnife_()">⬇️ 匯出 Excel</button>';
       }
       h += r.list.length ? r.list.map(function (x) {
         return '<div class="row-item"' + (x.redo ? ' style="background:#FCE9D6; border-radius:10px; padding:10px 12px; margin:4px 0;"' : '') + '><div class="row-top"><span class="row-name" style="font-size:15px;">' + esc(x.date.slice(5).replace('-', '/')) + '（' + wd(x.date) + '）' + esc(x.time) + '　' + esc(x.name) +
-          (x.redo ? knTag_('🔁 重修', '#E8833A') : '') + (x.local ? knTag_('💉 ' + (x.noAnes ? '不麻' : '局麻'), '#4F8FC0') : '') + (x.mayi ? knTag_('🩺 ' + esc((x.mayiNames || []).join('、') || '麻醫'), '#6A1FB0') + (x.mayiFull ? knTag_('跟全程', '#C0392B') : '') : '') + '</span>' +
-          '<span class="row-meta">' + esc(x.clinic.replace('診所', '')) + '</span></div>' +
+          (x.redo ? knTag_('🔁 重修', '#E8833A') : '') + (x.local ? knTag_('💉 ' + (x.noAnes ? '不麻' : '局麻'), '#4F8FC0') : '') + (x.mayi ? (x.mayiNames && x.mayiNames.length ? x.mayiNames : ['麻醫']).map(function (n) { return knTag_('🩺 ' + esc(n), knMayiColor_(n)); }).join('') + (x.mayiFull ? knTag_('跟全程', '#C0392B') : '') : '') + '</span>' +
+          knClinicTag_(x.clinic) + '</div>' +
           '<div class="row-meta" style="line-height:1.7;">術式：' + esc(x.proc) + (x.anes ? '（' + esc(x.anes) + '）' : '') +
           '<br>執刀：<b>' + esc(x.doctor || '（未填）') + '</b>　服務：<b>' + esc(x.staff || '（未填）') + '</b>' +
           '<br>術後加壓物品：' + (x.suit ? '<b style="color:#3F5A35;">' + esc(x.suit) + '</b>' : '無') +
