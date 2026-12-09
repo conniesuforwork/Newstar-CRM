@@ -344,6 +344,14 @@
       background: var(--primary-light); color: var(--primary-dark); border-radius: var(--radius-md); padding: 14px 16px; font-size: 17px; font-weight: 800; margin-bottom: 10px; }
     .ag-head .ag-n { font-size: 13px; font-weight: 700; color: var(--text-muted); }
     .ag.closed .ag-body { display: none; }
+    .ag-rare .ag-head { background: #EFEAE4; color: #7A6E63; }
+    .off-fold { margin-top: 8px; }
+    .off-fold > summary { list-style: none; }
+    .off-fold > summary::-webkit-details-marker { display: none; }
+    .off-sum { display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #F7F4F0; border-radius: 12px;
+      padding: 10px 12px; font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .off-arrow::after { content: '▸ 展開'; font-size: 13px; color: var(--text-muted); font-weight: 700; }
+    .off-fold[open] .off-arrow::after { content: '▾ 收合'; }
     .imp-last { margin-top: 10px; }
     .imp-last .done-bar { display: block; margin-bottom: 0; font-size: 14.5px; }
     .resched { display: none; gap: 6px; margin-top: 8px; align-items: center; }
@@ -876,7 +884,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v53.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -2121,19 +2129,6 @@
         '確認是同一筆時，作廢人員輸入的那筆、保留櫃台日報的；作廢不會刪除，會留下紀錄。</div>' +
         '<button type="button" class="add-item-btn" onclick="loadDupUI()">載入</button><div id="dupBox"></div></div>';
 
-      // 匯入舊 CRM
-      const svc = d.people.filter(function (x) { return x.status !== '離職' && (x.dept === '諮詢部' || x.dept === '美容部'); });
-      html += '<div class="card visible"><div class="section-title">📥　匯入諮詢師舊 CRM</div>' +
-        '<div class="hint" style="margin-top:0;">一次匯入一位人員的舊 CRM（Excel）。諮詢紀錄會寫進「諮詢追蹤表」並保留她原本評的等級；' +
-        '顧客主資料沒有的顧客會自動建檔，歸到這位人員。匯入前會先預覽，確認後才寫入。</div>' +
-        '<div class="row-2"><div><label>這份是誰的</label><select id="lgPerson" onchange="var o=this.selectedOptions[0]; if (o && o.dataset.b) document.getElementById(\'lgBranch\').value=o.dataset.b;">' +
-          '<option value="">請選擇</option>' + svc.map(function (x) {
-            return '<option value="' + esc(x.name) + '" data-b="' + esc(x.branch) + '">' + esc(x.name) + '（' + esc(x.dept) + '）</option>';
-          }).join('') + '</select></div>' +
-        '<div><label>顧客屬於哪家診所</label><select id="lgBranch">' + d.clinics.map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '</select></div></div>' +
-        '<label>選擇檔案</label><input type="file" id="lgFile" accept=".xlsx,.xls" style="font-size:15px;" onchange="readLegacyFile(this)">' +
-        '<div id="lgPreview"></div></div>';
-
       html += '<div class="card visible"><div class="section-title">📥　匯入 POS 未消耗療程</div>' +
         '<div class="hint" style="margin-top:0;">選 POS 匯出的 Excel（含海菲秀、小香局…各分頁），系統會讀取所有分頁。每次匯入會整批取代該診所的舊資料。</div>' +
         d.posStatus.map(function (x) {
@@ -2155,8 +2150,9 @@
           }).join('') + '</div>' : '') +
         '<div id="personForm"></div>' +
         '<div class="group-title first">在職 <span class="count-pill">' + on.length + '</span></div>' + on.map(personRow).join('') +
-        '<div class="group-title">離職 <span class="count-pill red">' + off.length + '</span></div>' +
-        (off.length ? off.map(personRow).join('') : '<div class="empty">沒有離職人員。</div>') +
+        '<details class="off-fold" id="offFold"' + (offOpen_() ? ' open' : '') + ' ontoggle="offOpen_(this.open)"><summary class="off-sum"><span>離職 <span class="count-pill red">' + off.length + '</span></span>' +
+        '<span class="off-arrow"></span></summary>' +
+        (off.length ? off.map(personRow).join('') : '<div class="empty">沒有離職人員。</div>') + '</details>' +
         '<div class="hint">設為「離職」後：該員工無法再登入、不再出現在選單和目標表；過去的業績保留不變；她名下的顧客會自動進入主管畫面的「待承接顧客」。</div></div>';
 
       // 診所設定
@@ -2264,6 +2260,16 @@
         }).join('') : '<div class="empty">還沒有操作紀錄。</div>') +
         '<div class="hint">完整紀錄在試算表的「操作紀錄」分頁，會永久保留。</div></div>';
 
+      // 💉 匯入消耗報表（POS 每日消耗明細）
+      html += '<div class="card visible"><div class="section-title">💉　匯入消耗報表（非手術消耗）</div>' +
+        '<div class="hint" style="margin-top:0;">POS「每日消耗明細」，一次一家診所。以「扣課日期」為準，選的日期範圍內這家店的舊資料會整批換掉，可以重複匯入。' +
+        '手術、塑身衣褲這類不算消耗的項目在「⚙️ 設定 → 💉 消耗設定」調整。</div>' +
+        '<div class="row-2"><div><label>這份是哪一家</label><select id="csBranch" onchange="csRange_()">' +
+          d.clinics.map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '</select></div>' +
+        '<div><label>選擇檔案</label><input type="file" id="csFile" accept=".xlsx,.xls" style="font-size:15px;" onchange="readConsumeFile(this)"></div></div>' +
+        '<div id="csPreview"></div></div>';
+      html += '<div class="card visible"><div class="section-title">💉　消耗設定</div><div id="csSetBox"><div class="empty">讀取中...</div></div></div>';
+
       html += '<div class="card visible"><div class="section-title">📎　舊評論對應顧客</div>' +
         '<div class="hint" style="margin-top:0;">以前登記的 Google 評論只有姓名。系統先用手機對，沒有手機的看姓名在顧客資料裡是不是只有一位，是就自動對上；同名有好幾位的請選是哪一位。對上後就算進「2 年內最多 2 次」。</div>' +
         '<div id="revLinkBox"><div class="empty">讀取中...</div></div></div>';
@@ -2277,6 +2283,7 @@
       renderCatEdit_();
       renderStageEdit_();
       loadKnifeVis_();
+      loadConsumeInfo_();
       if (adminTempNotice) {
         const t = adminTempNotice;
         adminTempNotice = null;
@@ -2322,11 +2329,17 @@
 
     // ---------- 系統管理：分成 4 區、可以收合 ----------
     const ADMIN_GROUPS = [
-      { k: 'imp', t: '📥 匯入報表', s: '📥 匯入', items: ['匯入櫃台日報', '匯入新客來源', '匯入品項日報', '匯入財務拆帳', '匯入 POS', '刀表同步', '匯入諮詢師舊', '最近的匯入'] },
+      { k: 'imp', t: '📥 匯入報表（常用）', s: '📥 匯入', items: ['匯入櫃台日報', '匯入品項日報', '匯入新客來源', '刀表同步', '匯入消耗報表'] },
       { k: 'todo', t: '✅ 待處理／核對', s: '✅ 待處理', items: ['拆帳待處理', '課程剩餘量差異', '疑似重複', '修正消費紀錄', '補建顧客資料', '舊評論對應顧客'] },
-      { k: 'set', t: '⚙️ 設定', s: '⚙️ 設定', items: ['人員管理', '診所設定', '公休與國定假日', '部門設定', '療程細項', '療程大類', '關懷提醒設定', '非個人業績名稱', '測試顧客', '手術紀錄顯示設定', 'RFM'] },
-      { k: 'sys', t: '📊 系統狀況', s: '📊 系統', items: ['人員上線狀況', '試算表容量', '年度封存', '操作紀錄'] }
+      { k: 'set', t: '⚙️ 設定', s: '⚙️ 設定', items: ['人員管理', '診所設定', '公休與國定假日', '部門設定', '療程細項', '療程大類', '關懷提醒設定', '非個人業績名稱', '測試顧客', '手術紀錄顯示設定', '消耗設定', 'RFM'] },
+      { k: 'sys', t: '📊 系統狀況', s: '📊 系統', items: ['人員上線狀況', '試算表容量', '年度封存', '操作紀錄'] },
+      { k: 'rare', t: '🗂️ 不常用的匯入', s: '🗂️ 不常用', items: ['匯入財務拆帳', '匯入 POS', '最近的匯入'], rare: true }
     ];
+    // 人員管理：離職名單的收合狀態（記在這台裝置）
+    function offOpen_(v) {
+      try { if (v === undefined) return localStorage.getItem('crmOffOpen') === '1'; localStorage.setItem('crmOffOpen', v ? '1' : ''); } catch (e) {}
+      return false;
+    }
     let adminOpen = (function () {
       try { const v = JSON.parse(localStorage.getItem('crmAdminOpen') || 'null'); if (v && typeof v === 'object') return v; } catch (e) {}
       return { imp: true };
@@ -2342,7 +2355,7 @@
       const wraps = {};
       ADMIN_GROUPS.forEach(function (g) {
         const w = document.createElement('div');
-        w.className = 'ag' + (adminOpen[g.k] ? '' : ' closed');
+        w.className = 'ag' + (g.rare ? ' ag-rare' : '') + (adminOpen[g.k] ? '' : ' closed');
         w.id = 'ag_' + g.k;
         w.innerHTML = '<button type="button" class="ag-head" onclick="agOpen_(\'' + g.k + '\')"><span>' + g.t + '</span><span class="ag-n"></span></button><div class="ag-body"></div>';
         const b = w.querySelector('.ag-body');
@@ -2847,6 +2860,8 @@
         '、資料更新 ' + s.refresh + '<br>內部單（員購等）' + s.internal + ' 筆、還沒有手機的顧客 ' + s.noPhone + ' 筆（之後建檔會自動接上）' +
         (s.closedNew ? '<br>⚠️ 其中 ' + s.closedNew + ' 筆是已關帳月份的新資料' : '') + '</div>' +
         list('⚠️ 依櫃台日報更正人員輸入（會通知人員）', s.corrections, true) +
+        list('📅 日期更正（系統裡的日期跟報表不同，改成報表的日期）', s.dateFixes, true) +
+        list('⚠️ 日期在今天之後，請確認報表是不是打錯', s.future, true) +
         list('ℹ️ 管理員修正過、這次不覆蓋', s.skippedFix) +
         (s.deskSplit ? '<div class="row-meta">👥 同一張單由多位銷售人員分業績：<b>' + s.deskSplit + '</b> 張（已合併成一張單，業績依各列金額分給各人）</div>' : '') +
         list('⚠️ 同一張單、同一位銷售人員、同金額出現兩次（疑似重複輸入，只算一次）', s.dupInFile, true) +
@@ -2872,6 +2887,140 @@
       })
         .withFailureHandler(function (err) { btn.disabled = false; btn.innerHTML = '<span>確認匯入</span>'; showToast(err.message); })
         .importFrontDesk(fdReq_(false));
+    }
+
+    // ---------- 💉 管理員：匯入消耗報表（POS 每日消耗明細） ----------
+    let csParsed = null;
+    function readConsumeFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const box = document.getElementById('csPreview');
+      box.innerHTML = '<div class="empty">讀取中...</div>';
+      loadSheetJs_(function () {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
+            const rows = [];
+            wb.SheetNames.forEach(function (tab) {
+              const aoa = XLSX.utils.sheet_to_json(wb.Sheets[tab], { header: 1, raw: true, defval: '' });
+              let hi = -1;
+              for (let i = 0; i < Math.min(aoa.length, 15); i++) {
+                const line = aoa[i].map(function (x) { return String(x).replace(/\s+/g, ''); });
+                if (line.indexOf('扣課日期') !== -1 && line.indexOf('單號') !== -1) { hi = i; break; }
+              }
+              if (hi < 0) return;
+              const h = aoa[hi].map(function (x) { return String(x).replace(/\s+/g, ''); });
+              const col = function (k) { return h.indexOf(k); };
+              const c = { tno: col('治療單單號'), consultant: col('諮詢人員'), no: col('單號'), day: col('扣課日期'), cid: col('編號'), cust: col('顧客'),
+                item: col('項目'), code: col('代號'), name: col('名稱'), kind: col('種類'), qty: col('量'), price: col('單價'), amount: col('金額'),
+                doctor: col('操作醫師'), recv: col('接待'), note: col('備註') };
+              for (let i = hi + 1; i < aoa.length; i++) {
+                const r = aoa[i];
+                const g = function (k) { return c[k] >= 0 ? String(r[c[k]] == null ? '' : r[c[k]]).trim() : ''; };
+                const no = g('no'), day = cellDay_(c.day >= 0 ? r[c.day] : '');
+                if (!no || !day) continue;                           // 「合計」列、空白列跳過
+                const num = function (k) { const v = String(g(k)).replace(/[,$\s]/g, ''); return Number(v) || 0; };
+                rows.push({ no: no, tno: g('tno'), consultant: g('consultant'), day: day, cid: g('cid'), cust: g('cust'), item: g('item'), code: g('code'),
+                  name: g('name'), kind: g('kind'), qty: num('qty'), price: num('price'), amount: num('amount'), doctor: g('doctor'), recv: g('recv'), note: g('note') });
+              }
+            });
+            if (!rows.length) { box.innerHTML = '<div class="empty">沒有讀到資料。請確認是 POS 的「每日消耗明細」（要有「單號」「扣課日期」「接待」欄）。</div>'; return; }
+            csParsed = { rows: rows, fileName: file.name };
+            csRange_();
+            csRunPreview_();
+          } catch (err) { box.innerHTML = '<div class="empty">檔案讀取失敗：' + esc(err.message) + '</div>'; }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+    }
+    function csRange_() {
+      if (!csParsed) return;
+      let rb = document.getElementById('csRange');
+      if (!rb) { document.getElementById('csPreview').insertAdjacentHTML('beforebegin', '<div id="csRange"></div>'); rb = document.getElementById('csRange'); }
+      const br = document.getElementById('csBranch').value;
+      const days = csParsed.rows.map(function (r) { return r.day; }).filter(function (d, i, a) { return d && a.indexOf(d) === i; });
+      rangeUi_('csRange', '消耗報表（' + br + '）', [((adminData && adminData.lastImports) || {})['消耗|' + br] || ''], days, csRunPreview_);
+    }
+    function csReq_(dryRun) {
+      const r = RANGES.csRange || {};
+      return { branch: document.getElementById('csBranch').value, fileName: csParsed.fileName, from: r.from || '', to: r.to || '',
+        rows: csParsed.rows.filter(function (x) { return inRange_('csRange', x.day); }), dryRun: dryRun };
+    }
+    function csRunPreview_() {
+      const box = document.getElementById('csPreview');
+      const n = csReq_(true).rows.length;
+      if (!n) { box.innerHTML = '<div class="empty">這個日期範圍沒有資料。</div>'; return; }
+      box.innerHTML = '<div class="empty">' + n + ' 列，比對中...</div>';
+      api().withSuccessHandler(function (s) { renderCsPreview_(s, false); })
+        .withFailureHandler(function (err) { box.innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; })
+        .importConsume(csReq_(true));
+    }
+    function renderCsPreview_(s, done) {
+      const box = document.getElementById('csPreview');
+      const list = function (title, arr, red) {
+        if (!arr || !arr.length) return '';
+        return '<div class="group-title">' + title + ' <span class="count-pill' + (red ? ' red' : '') + '">' + arr.length + '</span></div>' +
+          '<div class="row-meta">' + arr.slice(0, 40).map(esc).join('<br>') + (arr.length > 40 ? '<br>…' : '') + '</div>';
+      };
+      box.innerHTML = '<div class="sub-panel">' + (done ? '<div class="done-text">✅ 匯入完成</div>' : '<b>預覽（還沒寫入）</b>') +
+        '<div class="row-meta" style="margin-top:6px;">' + esc(s.branch) + '　' + esc(s.from.slice(5).replace('-', '/')) + '～' + esc(s.to.slice(5).replace('-', '/')) +
+        '　共 <b>' + s.rows + '</b> 列（新增 ' + s.created + '、已存在 ' + s.same + '）</div>' +
+        '<div class="row-meta">報表總額 ' + money(s.total) + '</div>' +
+        '<div class="row-meta">－ 不算消耗 ' + money(s.excluded) + '（' + s.excludedN + ' 列：' +
+          (s.byKw.length ? s.byKw.map(function (k) { return esc(k.kw) + ' ' + money(k.s); }).join('、') : '無') + '）</div>' +
+        '<div class="row-meta" style="font-size:16px;">＝ <b>非手術消耗 ' + money(s.nonSurgery) + '</b>（' + s.nonSurgeryN + ' 列）</div>' +
+        (s.persons.length ? '<div class="group-title">歸屬人員（接待是美容師／諮詢師）</div><div class="row-meta">' +
+          s.persons.map(function (p) { return esc(p.name) + ' ' + money(p.s) + '（' + p.c + ' 筆）'; }).join('<br>') + '</div>' : '') +
+        (s.unassignedN ? '<div class="row-meta" style="color:#9B3F2D; margin-top:6px;">⚠️ 未設定人員 ' + s.unassignedN + ' 筆、' + money(s.unassigned) +
+          '（只算進店的總額；主管可以在業績畫面的「💉 非手術消耗」指定給人員）</div>' : '') +
+        (s.keptAssign ? '<div class="row-meta">↩️ 之前主管指定過人員的 ' + s.keptAssign + ' 筆，這次會保留</div>' : '') +
+        list('⚠️ 接待是美容師／諮詢師，但名字對不到人員（請到人員管理加別名）', s.unknownRecv, true) +
+        list('🗑️ 這段日期報表裡已經沒有、會移除的舊資料', s.gone, true) +
+        list('ℹ️ 檔案裡同一個單號出現兩次（只留一筆）', s.dupInFile) +
+        (s.testing ? '<div class="hint">🔒 消耗功能還在測試中，人員還看不到，只有管理員看得到。</div>' : '') +
+        (done ? '' : '<button type="button" class="primary-btn" id="csBtn2" style="margin-top:14px; box-shadow:none;" onclick="submitConsume()"><span>確認匯入</span></button>') + '</div>';
+    }
+    function submitConsume() {
+      if (!csParsed) return;
+      const btn = document.getElementById('csBtn2');
+      btn.disabled = true;
+      btn.innerHTML = '<span>匯入中...</span>';
+      api().withSuccessHandler(function (s) {
+        renderCsPreview_(s, true);
+        const detail = document.getElementById('csPreview').innerHTML;
+        csParsed = null; perfStale = true; showToast('消耗報表匯入完成');
+        if (adminData) { adminData.lastImports = adminData.lastImports || {}; if (!adminData.lastImports['消耗|' + s.branch] || adminData.lastImports['消耗|' + s.branch] < s.to) adminData.lastImports['消耗|' + s.branch] = s.to; }
+        const rb = document.getElementById('csRange'); if (rb) rb.innerHTML = '';
+        importDone_('csFile', 'csPreview', '<b>' + esc(s.branch) + '</b>　' + s.rows + ' 列、非手術消耗 ' + money(s.nonSurgery) +
+          (s.unassignedN ? '　⚠️ 未設定人員 ' + s.unassignedN + ' 筆' : ''), detail);
+      })
+        .withFailureHandler(function (err) { btn.disabled = false; btn.innerHTML = '<span>確認匯入</span>'; showToast(err.message); })
+        .importConsume(csReq_(false));
+    }
+
+    // ---------- 💉 管理員：消耗設定（不算消耗的項目、開放日期） ----------
+    function loadConsumeInfo_() {
+      const box = document.getElementById('csSetBox');
+      if (!box) return;
+      api().withSuccessHandler(renderConsumeInfo_).withFailureHandler(function (err) { box.innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; }).getConsumeInfo();
+    }
+    function renderConsumeInfo_(r) {
+      const box = document.getElementById('csSetBox');
+      if (!box) return;
+      box.innerHTML = '<label style="margin-top:0;">不算消耗的項目（一行一個）</label>' +
+        '<div class="hint" style="margin-top:0;">比對 POS 的「項目／代號／名稱」，包含這些字的就不算消耗。預設：' + r.defaults.map(esc).join('、') + '</div>' +
+        '<textarea id="csExcl" rows="5" style="width:100%;">' + esc(r.excl.join('\n')) + '</textarea>' +
+        '<label>🔒 開放日期（這天起人員看得到自己的消耗）</label><input type="date" id="csOpen" value="' + esc(r.open) + '">' +
+        '<div class="hint">' + (r.testing ? '🔒 目前測試中：只有管理員看得到消耗畫面。匯入、設定消耗目標都可以先做。' : '✅ 已開放：主管和人員都看得到。') + '</div>' +
+        '<button type="button" class="add-item-btn" id="csSetBtn" onclick="saveConsumeSettings_()">儲存消耗設定</button>';
+    }
+    function saveConsumeSettings_() {
+      const btn = document.getElementById('csSetBtn');
+      btn.disabled = true;
+      api().withSuccessHandler(function (r) { renderConsumeInfo_(r); perfStale = true; showToast('✅ 消耗設定已儲存'); })
+        .withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); })
+        .saveConsumeSettings({ excl: document.getElementById('csExcl').value, open: document.getElementById('csOpen').value });
     }
 
     function saveNonPersonUI() {
@@ -4799,6 +4948,7 @@
       // 部門主管只看業績和達成：不顯示課程統計、承接、待承接、目標設定
       if (!d.deptHead) {
         html += '<div id="courseSumCard"></div><div id="takeoverCard"></div><div id="unassignedCard"></div><div id="splitPayCard"></div>';
+        if (perfUser.consumeOn) html += '<div id="consumeTeamCard"><div class="card visible"><div class="section-title">💉　非手術消耗</div><div class="empty">載入中...</div></div></div>';
         html += '<div class="card visible" id="clinicTargetCard"><div class="section-title">🏥　診所業績目標</div><div class="empty">載入中...</div></div>';
         html += targetCardHtml();
       }
@@ -4813,6 +4963,132 @@
       loadCourseSummary_(d.scope);
       loadSplitPay_(d.monthKey, d.scope || '');
       loadReviewIssues_(d.monthKey);
+      if (perfUser.consumeOn) loadConsumeTeam_(d.monthKey, d.scope || '');
+    }
+
+    // ---------- 💉 非手術消耗：主管畫面 ----------
+    const CS_LIGHT = { green: '🟢 進度正常', yellow: '🟡 稍微落後', red: '🔴 落後', done: '✅ 已達成', miss: '❌ 未達成' };
+    let csTeamArgs = { month: '', scope: '' };
+    function csLock_(testing, open) {
+      return testing ? '<span style="margin-left:8px; font-size:12.5px; font-weight:700; color:#8A6A2F; background:#FFF1CC; border-radius:999px; padding:3px 10px;">🔒 測試中，人員還看不到（' +
+        esc(String(open || '').replace(/-/g, '/')) + ' 開放）</span>' : '';
+    }
+    function loadConsumeTeam_(month, scope) {
+      csTeamArgs = { month: month, scope: scope };
+      api().withSuccessHandler(renderConsumeTeam_).withFailureHandler(function (err) {
+        const box = document.getElementById('consumeTeamCard');
+        if (box) box.innerHTML = '<div class="card visible"><div class="section-title">💉　非手術消耗</div><div class="empty">' + esc(err.message) + '</div></div>';
+      }).getConsumeTeam(csTeamArgs);
+    }
+    function renderConsumeTeam_(r) {
+      const box = document.getElementById('consumeTeamCard');
+      if (!box) return;
+      box._data = r;
+      const imp = Object.keys(r.imports || {}).filter(function (b) { return !r.scope || b === r.scope; })
+        .map(function (b) { return esc(b) + (r.imports[b] ? ' 匯入到 ' + esc(r.imports[b].slice(5).replace('-', '/')) : ' 還沒匯入'); }).join('　');
+      let h = '<div class="card visible hero"><div class="label">💉 ' + esc(r.month.slice(5).replace(/^0/, '')) + ' 月非手術消耗' + (r.scope ? '（' + esc(r.scope) + '）' : '（全集團）') + csLock_(r.testing, r.open) + '</div>' +
+        '<div class="big">' + money(r.s) + '</div>' +
+        (r.target ? '<div class="progress"><div style="width:' + Math.min(pctOf_(r.s, r.target), 100) + '%"></div></div>' +
+          '<div class="hint">' + (r.scope ? '店' : '各店') + '消耗目標 <b>' + money(r.target) + '</b>，已達成 ' + pctText_(r.s, r.target) +
+          (r.target > r.s && r.daysLeft ? '，還差 <b>' + money(r.target - r.s) + '</b>，剩 ' + r.daysLeft + ' 個工作天，平均每天 <b>' + money((r.target - r.s) / r.daysLeft) + '</b>' : '') + '</div>'
+          : '<div class="hint">還沒設定' + (r.scope ? '店' : '') + '消耗目標（在「👥 人員 → 🎯 設定業績目標」的店標題列填寫）。</div>') +
+        (r.light ? paceText_(r.light, '消耗') : '') +
+        '<div class="hint">新客消耗 ' + money(r.ns) + '・舊客消耗 ' + money(r.os) + '（只顯示，不設目標）　共 ' + r.c + ' 筆' +
+        (r.excluded ? '<br>已排除手術等不算消耗的項目 ' + money(r.excluded) + '（' + r.excludedN + ' 筆）' : '') +
+        (imp ? '<br>📥 ' + imp : '') + '</div></div>';
+      // 各店（集團畫面）
+      if (!r.scope && r.stores.length > 1) {
+        h += '<div class="card visible"><div class="section-title">🏥　各店消耗</div>' + r.stores.map(function (st) {
+          return '<div class="row-item"><div class="row-top"><span class="row-name">' + esc(st.name) + '</span><span class="row-meta"><b>' + money(st.s) + '</b>' +
+            (st.target ? '　目標 ' + money(st.target) + '（' + pctText_(st.s, st.target) + '）' : '') + '</span></div>' +
+            '<div class="row-meta">' + (st.light && st.light.level ? CS_LIGHT[st.light.level] + '　' : '') + '新客 ' + money(st.ns) + '・舊客 ' + money(st.os) +
+            (st.unN ? '　<span style="color:#9B3F2D;">未設定人員 ' + st.unN + ' 筆 ' + money(st.un) + '</span>' : '') + '</div></div>';
+        }).join('') + '</div>';
+      }
+      // 個人排名
+      h += '<div class="card visible"><div class="section-title">🏅　個人消耗排名</div>' +
+        (r.people.length ? r.people.map(function (p, i) {
+          const lt = p.light && p.light.level ? CS_LIGHT[p.light.level] : (p.target ? '月初先不判斷' : '未設目標');
+          return '<div class="row-item"><div class="row-top"><span class="row-name">' + (i + 1) + '. ' + esc(p.name) +
+            '<span class="row-meta" style="font-weight:normal; margin-left:6px;">' + esc(p.branch || '') + ' ' + esc(p.dept || '') + '</span></span>' +
+            '<span class="row-meta"><b>' + money(p.s) + '</b>' + (p.target ? ' / ' + money(p.target) + '（' + pctText_(p.s, p.target) + '）' : '') + '</span></div>' +
+            (p.target ? '<div class="progress" style="margin:6px 0 4px;"><div style="width:' + Math.min(pctOf_(p.s, p.target), 100) + '%"></div></div>' : '') +
+            '<div class="row-meta">' + lt + '　新客 ' + money(p.ns) + '・舊客 ' + money(p.os) + '・' + p.c + ' 筆' +
+            (p.canView ? '　<a href="#" data-n="' + esc(p.name) + '" onclick="switchViewAs(this.dataset.n); return false;">看明細</a>' : '') + '</div></div>';
+        }).join('') : '<div class="empty">這個月還沒有歸屬到人員的消耗。</div>') + '</div>';
+      // 未設定人員
+      const un = r.unassigned;
+      h += '<div class="card visible"><div class="section-title">⚠️　未設定人員<span class="count-pill' + (un.length ? ' red' : '') + '">' + un.length + '</span></div>' +
+        '<div class="hint" style="margin-top:0;">接待不是美容師／諮詢師（例如護理師）、空白，或名字對不到人員的消耗。只算進店的總額' +
+        (un.length ? '，共 <b>' + money(r.unassignedSum) + '</b>' : '') + '。要算給某位人員，選人後按「指定」。</div>' +
+        (un.length ? '<details' + (un.length <= 8 ? ' open' : '') + '><summary class="row-meta" style="cursor:pointer;">展開明細（' + un.length + ' 筆）</summary>' + un.map(function (x, i) {
+          return '<div class="row-item"><div class="row-top"><span class="row-name" style="font-size:15px;">' + esc(x.day) + '　' + esc(x.cust) + '　' + esc(x.name || x.item) + '</span>' +
+            '<span class="row-meta"><b>' + money(x.amount) + '</b></span></div>' +
+            '<div class="row-meta">' + (r.scope ? '' : esc(x.branch) + '　') + esc(x.reason) + (x.consultant ? '　諮詢：' + esc(x.consultant) : '') + '　單號 ' + esc(x.no) + '</div>' +
+            '<div class="row-actions" style="align-items:center; margin-top:6px;"><select id="csAs' + i + '" style="width:auto; padding:7px 34px 7px 10px; font-size:14px;">' +
+            '<option value="">指定給…</option>' + r.assignable.filter(function (p) { return !x.branch || p.branch === x.branch || !r.scope; }).map(function (p) {
+              return '<option value="' + esc(p.name) + '">' + esc(p.name) + '（' + esc(p.branch) + ' ' + esc(p.dept) + '）</option>';
+            }).join('') + '</select><button class="mini-btn" data-i="' + i + '" onclick="csAssign_(this)">指定</button></div></div>';
+        }).join('') + '</details>' : '<div class="empty">沒有未設定人員的消耗 👍</div>') + '</div>';
+      // 類別佔比
+      if (r.cats.length) {
+        h += '<div class="card visible"><div class="section-title">📊　消耗類別佔比</div>' + r.cats.map(function (c) {
+          return '<div class="sub-row" style="padding-left:0;"><span>' + esc(c.name) + '</span><span><b>' + money(c.s) + '</b>　' + c.share + '%</span></div>' +
+            '<div class="progress" style="margin:2px 0 8px; height:6px;"><div style="width:' + Math.min(c.share, 100) + '%"></div></div>';
+        }).join('') + '</div>';
+      }
+      box.innerHTML = h;
+      pgHead_();
+    }
+    function csAssign_(btn) {
+      const r = document.getElementById('consumeTeamCard')._data;
+      const x = r.unassigned[Number(btn.dataset.i)];
+      const person = document.getElementById('csAs' + btn.dataset.i).value;
+      if (!person) { showToast('請先選擇人員'); return; }
+      btn.disabled = true;
+      api().withSuccessHandler(function (nr) { renderConsumeTeam_(nr); perfStale = true; showToast('✅ 已把這筆消耗指定給 ' + person); })
+        .withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); })
+        .assignConsume({ branch: x.branch, no: x.no, person: person, month: csTeamArgs.month, scope: csTeamArgs.scope });
+    }
+
+    // ---------- 💉 非手術消耗：個人畫面 ----------
+    function loadConsumeMine_(name) {
+      api().withSuccessHandler(renderConsumeMine_).withFailureHandler(function (err) {
+        const box = document.getElementById('consumeMineCard');
+        if (box) box.innerHTML = '<div class="card visible"><div class="section-title">💉　本月消耗（非手術）</div><div class="empty">' + esc(err.message) + '</div></div>';
+      }).getConsumeMine({ name: name });
+    }
+    function renderConsumeMine_(r) {
+      const box = document.getElementById('consumeMineCard');
+      if (!box) return;
+      let h = '<div class="card visible"><div class="section-title">💉　本月消耗（非手術）' + csLock_(r.testing, r.open) + '</div>' +
+        '<div class="big" style="font-size:30px; font-weight:800; margin:4px 0;">' + money(r.s) + '</div>';
+      if (r.target) {
+        h += '<div class="progress"><div style="width:' + Math.min(r.pct || 0, 100) + '%"></div></div>' +
+          '<div class="hint">消耗目標 <b>' + money(r.target) + '</b>，已達成 <b>' + r.pct + '%</b></div>' +
+          (r.left > 0 ? '<div class="hint">還差 <b>' + money(r.left) + '</b>' + (r.daysLeft ? '，剩 <b>' + r.daysLeft + '</b> 個工作天，平均每個工作天要做 <b>' + money(r.perDay) + '</b>' : '') + '</div>'
+            : '<div class="hint good">🎉 本月消耗目標已達成</div>') +
+          (r.light ? paceText_(r.light, '消耗') : '');
+      } else {
+        h += '<div class="hint">本月還沒設定消耗目標。</div>';
+      }
+      h += '<div class="row-2" style="margin-top:10px;"><div class="sub-panel" style="margin:0;"><div class="row-meta">新客消耗</div><b>' + money(r.ns) + '</b></div>' +
+        '<div class="sub-panel" style="margin:0;"><div class="row-meta">舊客消耗</div><b>' + money(r.os) + '</b></div></div>' +
+        '<div class="hint">新客／舊客只顯示，不設目標。共 ' + r.c + ' 筆（含 0 元的贈送療程）。</div>';
+      if (r.daily.length) {
+        const mx = Math.max.apply(null, r.daily.map(function (x) { return x.s; }).concat([1]));
+        h += '<div class="group-title">每日消耗</div>' + r.daily.map(function (x) {
+          return '<div class="sub-row" style="padding-left:0;"><span style="width:52px;">' + esc(x.day) + '</span>' +
+            '<span style="flex:1; margin:0 8px;"><span style="display:block; height:8px; border-radius:4px; background:var(--secondary); width:' + Math.max(Math.round(x.s / mx * 100), 2) + '%;"></span></span><b>' + money(x.s) + '</b></div>';
+        }).join('');
+      }
+      if (r.list.length) {
+        h += '<details style="margin-top:8px;"><summary class="row-meta" style="cursor:pointer;">每一筆消耗（' + r.list.length + ' 筆）</summary>' + r.list.map(function (x) {
+          return '<div class="sub-row" style="padding-left:0;"><span>' + esc(x.day) + '　' + esc(x.cust) + '　' + esc(x.item) + (x.qty && x.qty !== 1 ? '（量 ' + x.qty + '）' : '') +
+            '　<span class="pay-tag">' + (x.isNew ? '新客' : '舊客') + '</span>' + (x.by === '指定' ? ' <span class="pay-tag">主管指定</span>' : '') + '</span><b>' + money(x.amount) + '</b></div>';
+        }).join('') + '</details>';
+      }
+      box.innerHTML = h + '</div>';
     }
 
     // ---------- ⭐ 評論待確認（同月同名，但 Google 帳號不同） ----------
@@ -5049,6 +5325,9 @@
       // 我的業績異動（新的標「新」）
       html += changeCardHtml_('🔔　我的業績異動', d.changes, false);
 
+      // 💉 非手術消耗
+      if (perfUser.consumeOn) html += '<div id="consumeMineCard"><div class="card visible"><div class="section-title">💉　本月消耗（非手術）</div><div class="empty">載入中...</div></div></div>';
+
       // 月報表
       html += reportCardHtml_('個人月報', '下載' + (d.viewingOther ? '「' + esc(d.name) + '」的' : '我的') + '個人月報',
         { type: 'personal', person: d.name }, localDateStr().slice(0, 7),
@@ -5056,6 +5335,7 @@
 
       document.getElementById('perfBody').innerHTML = html;
       perfGroup_('mine');
+      if (perfUser.consumeOn) loadConsumeMine_(d.name);
     }
 
     // ---------- 業績畫面：分區收合（最上面的總覽固定不收） ----------
@@ -5064,12 +5344,14 @@
       mine: [
         { k: 'cust', t: '📋 顧客經營', s: '📋 顧客', items: ['我的關懷待辦', '我的顧客', '#reviewCard'] },
         { k: 'detail', t: '💰 業績明細', s: '💰 明細', items: ['新客／舊客業績', '本月每日業績', '#dealCard', '我的收款方式', '店內貢獻度', '張拆帳單', '我的業績異動'] },
+        { k: 'cons', t: '💉 非手術消耗', s: '💉 消耗', items: ['#consumeMineCard'] },
         { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] }
       ],
       team: [
         { k: 'today', t: '📅 今日與進度', s: '📅 今日', items: ['#dailyCard', '本月進度', '#clinicTargetCard'] },
         { k: 'people', t: '👥 人員', s: '👥 人員', items: ['諮詢師業績', '#targetCard'] },
         { k: 'ana', t: '💰 業績分析', s: '💰 分析', items: ['各診所', '療程類別業績', '品項銷售', '付款結構', '#reviewIssueCard', 'Google 評論進度', '行銷新客分析'] },
+        { k: 'cons', t: '💉 非手術消耗', s: '💉 消耗', items: ['#consumeTeamCard'] },
         { k: 'todo', t: '🧩 待處理', s: '🧩 待處理', items: ['對帳', '業績異動', '#unassignedCard', '#takeoverCard', '#splitPayCard', '#courseSumCard'] },
         { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] }
       ]
@@ -5147,6 +5429,7 @@
           if (sp) out.push('人次待確認 ' + sp);
         }
         if (k === 'ana') { const n = pill(b, '評論待確認'); if (n) out.push('⚠️ 評論待確認 ' + n); }
+        if (k === 'cons') { const n = pill(b, '未設定人員'); if (n) out.push('⚠️ 未設定人員 ' + n); }
         w.querySelector('.pg-badge').textContent = out.join('　');
       });
       document.querySelectorAll('#perfBody .ag-nav button').forEach(function (btn) {
@@ -5369,25 +5652,38 @@
     function loadTargets() {
       const box = document.getElementById('tgTable');
       box.innerHTML = '<div class="empty">讀取中...</div>';
+      const month = document.getElementById('tgMonth').value;
       api()
         .withSuccessHandler(function (rows) {
-          let lastBranch = null;
-          box.innerHTML = '<div class="tgt-grid" oninput="tgSums_()"><span class="th">諮詢師</span><span class="th">總業績</span><span class="th">新客</span><span class="th">舊客</span><span class="th">評論數</span>' +
-            rows.map(function (r) {
-              const inp = function (k, v) { return '<input type="number" inputmode="numeric" data-k="' + k + '" data-b="' + esc(r.branch) + '" value="' + esc(v) + '" placeholder="0">'; };
-              let head = '';
-              if (r.branch !== lastBranch) {   // 每家店一條標題＋小計
-                lastBranch = r.branch;
-                head = '<span class="tg-branch" data-b="' + esc(r.branch) + '" style="grid-column:1/-1; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-top:12px; padding:8px 12px; border-radius:10px; background:var(--primary-light); color:var(--primary-dark); font-weight:800;">' +
-                  '<span>🏥 ' + esc(r.branch) + '</span><span class="tg-sum" style="font-weight:600; font-size:13.5px;"></span></span>';
-              }
-              return head + '<span class="tg-name" data-n="' + esc(r.name) + '" style="font-weight:700;">' + esc(r.name) + (r.lead ? ' <span class="pay-tag">店長</span>' : '') + '</span>' +
-                inp('total', r.total) + inp('newT', r.newT) + inp('oldT', r.oldT) + inp('review', r.review);
-            }).join('') + '</div>';
-          tgSums_();
+          if (!perfUser.consumeOn) { drawTargets_(rows, null); return; }
+          // 💉 消耗目標（個人、店）另外讀
+          api().withSuccessHandler(function (ct) { drawTargets_(rows, ct && ct.on ? ct : null); })
+            .withFailureHandler(function () { drawTargets_(rows, null); })
+            .getConsumeTargets(month, currentScope_());
         })
         .withFailureHandler(function (err) { box.innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; })
-        .getTargetsForMonth(document.getElementById('tgMonth').value, currentScope_());
+        .getTargetsForMonth(month, currentScope_());
+    }
+    function drawTargets_(rows, ct) {
+      const box = document.getElementById('tgTable');
+      let lastBranch = null;
+      box.innerHTML = '<div class="tgt-grid"' + (ct ? ' style="grid-template-columns:1.2fr repeat(5, 1fr);"' : '') + ' oninput="tgSums_()"><span class="th">諮詢師</span><span class="th">總業績</span><span class="th">新客</span><span class="th">舊客</span>' +
+        (ct ? '<span class="th">💉 消耗</span>' : '') + '<span class="th">評論數</span>' +
+        rows.map(function (r) {
+          const inp = function (k, v) { return '<input type="number" inputmode="numeric" data-k="' + k + '" data-b="' + esc(r.branch) + '" value="' + esc(v) + '" placeholder="0">'; };
+          let head = '';
+          if (r.branch !== lastBranch) {   // 每家店一條標題＋小計
+            lastBranch = r.branch;
+            head = '<span class="tg-branch" data-b="' + esc(r.branch) + '" style="grid-column:1/-1; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-top:12px; padding:8px 12px; border-radius:10px; background:var(--primary-light); color:var(--primary-dark); font-weight:800;">' +
+              '<span>🏥 ' + esc(r.branch) + '</span><span class="tg-sum" style="font-weight:600; font-size:13.5px;"></span>' +
+              (ct && ct.stores[r.branch] !== undefined ? '<span style="display:flex; align-items:center; gap:6px; font-size:13.5px; width:100%;">💉 店消耗目標 <input type="number" inputmode="numeric" class="tg-store" data-b="' + esc(r.branch) + '" value="' + esc(ct.stores[r.branch] || '') + '" placeholder="例如 2000000" style="flex:1; max-width:200px; padding:6px 8px; font-size:14px;"></span>' : '') +
+              '</span>';
+          }
+          return head + '<span class="tg-name" data-n="' + esc(r.name) + '" style="font-weight:700;">' + esc(r.name) + (r.lead ? ' <span class="pay-tag">店長</span>' : '') + '</span>' +
+            inp('total', r.total) + inp('newT', r.newT) + inp('oldT', r.oldT) + (ct ? inp('consume', ct.persons[r.name] || '') : '') + inp('review', r.review);
+        }).join('') + '</div>' +
+        (ct ? '<div class="hint">💉 消耗＝非手術消耗的個人總目標（不分新舊客）。' + (ct.testing ? '🔒 消耗功能測試中，只有管理員看得到這一欄。' : '') + '</div>' : '');
+      tgSums_();
     }
 
     // 每家店的目標小計（總目標留空＝新客＋舊客）
@@ -5397,18 +5693,19 @@
       const sum = {};
       let cur = null;
       Array.prototype.forEach.call(grid.children, function (el) {
-        if (el.classList.contains('tg-name')) { cur = { total: 0, newT: 0, oldT: 0, review: 0 }; }
+        if (el.classList.contains('tg-name')) { cur = { total: 0, newT: 0, oldT: 0, consume: 0, review: 0 }; }
         else if (cur && el.dataset.k) {
           cur[el.dataset.k] = Number(el.value) || 0;
           if (el.dataset.k === 'review') {
-            const s = sum[el.dataset.b] || (sum[el.dataset.b] = { total: 0, newT: 0, oldT: 0, review: 0 });
-            s.total += cur.total || (cur.newT + cur.oldT); s.newT += cur.newT; s.oldT += cur.oldT; s.review += cur.review;
+            const s = sum[el.dataset.b] || (sum[el.dataset.b] = { total: 0, newT: 0, oldT: 0, consume: 0, review: 0 });
+            s.total += cur.total || (cur.newT + cur.oldT); s.newT += cur.newT; s.oldT += cur.oldT; s.consume += cur.consume; s.review += cur.review;
           }
         }
       });
       grid.querySelectorAll('.tg-branch').forEach(function (h) {
-        const s = sum[h.dataset.b] || { total: 0, newT: 0, oldT: 0, review: 0 };
-        h.querySelector('.tg-sum').textContent = '總業績 ' + money(s.total) + '・新客 ' + money(s.newT) + '・舊客 ' + money(s.oldT) + '・評論 ' + s.review;
+        const s = sum[h.dataset.b] || { total: 0, newT: 0, oldT: 0, consume: 0, review: 0 };
+        h.querySelector('.tg-sum').textContent = '總業績 ' + money(s.total) + '・新客 ' + money(s.newT) + '・舊客 ' + money(s.oldT) +
+          (h.querySelector('.tg-store') ? '・個人消耗合計 ' + money(s.consume) : '') + '・評論 ' + s.review;
       });
     }
 
@@ -5424,12 +5721,23 @@
       const btn = document.getElementById('tgBtn');
       btn.disabled = true;
       btn.innerHTML = '<span>儲存中...</span>';
+      // 💉 消耗目標（有這一欄才存）
+      const hasConsume = !!grid.querySelector('[data-k="consume"], .tg-store');
+      const cPersons = {}, cStores = {};
+      rows.forEach(function (r) { if (r.consume !== undefined) cPersons[r.name] = r.consume; });
+      grid.querySelectorAll('.tg-store').forEach(function (el) { cStores[el.dataset.b] = el.value; });
+      const done = function () {
+        btn.disabled = false;
+        btn.innerHTML = '<span>儲存目標</span>';
+        showToast('目標已儲存');
+        loadPerf();
+      };
       api()
         .withSuccessHandler(function () {
-          btn.disabled = false;
-          btn.innerHTML = '<span>儲存目標</span>';
-          showToast('目標已儲存');
-          loadPerf();
+          if (!hasConsume) { done(); return; }
+          api().withSuccessHandler(done).withFailureHandler(function (err) {
+            btn.disabled = false; btn.innerHTML = '<span>儲存目標</span>'; showToast('業績目標已存，但消耗目標儲存失敗：' + err.message);
+          }).saveConsumeTargets(document.getElementById('tgMonth').value, { persons: cPersons, stores: cStores });
         })
         .withFailureHandler(function (err) {
           btn.disabled = false;
