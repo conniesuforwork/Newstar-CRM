@@ -343,7 +343,8 @@
     .ag-head { display: flex; justify-content: space-between; align-items: center; width: 100%; border: none; cursor: pointer; font-family: inherit;
       background: var(--primary-light); color: var(--primary-dark); border-radius: var(--radius-md); padding: 14px 16px; font-size: 17px; font-weight: 800; margin-bottom: 10px; }
     .ag-head .ag-n { font-size: 13px; font-weight: 700; color: var(--text-muted); }
-    .ag.closed .ag-body { display: none; }
+    .ag.closed .ag-body, .ag.closed .ag-tool { display: none; }
+    .ag-tool { margin: -2px 0 10px; }
     .ag-rare .ag-head { background: #EFEAE4; color: #7A6E63; }
     .off-fold { margin-top: 8px; }
     .off-fold > summary { list-style: none; }
@@ -864,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.0（非手術消耗、系統管理整理、櫃台日報日期更正）</div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.1（自己勾選不常用的匯入）</div>
   </div>
 
   <script>
@@ -884,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -2329,12 +2330,40 @@
 
     // ---------- 系統管理：分成 4 區、可以收合 ----------
     const ADMIN_GROUPS = [
-      { k: 'imp', t: '📥 匯入報表（常用）', s: '📥 匯入', items: ['匯入櫃台日報', '匯入品項日報', '匯入新客來源', '刀表同步', '匯入消耗報表'] },
+      { k: 'imp', t: '📥 匯入報表（常用）', s: '📥 匯入', items: [] },
       { k: 'todo', t: '✅ 待處理／核對', s: '✅ 待處理', items: ['拆帳待處理', '課程剩餘量差異', '疑似重複', '修正消費紀錄', '補建顧客資料', '舊評論對應顧客'] },
       { k: 'set', t: '⚙️ 設定', s: '⚙️ 設定', items: ['人員管理', '診所設定', '公休與國定假日', '部門設定', '療程細項', '療程大類', '關懷提醒設定', '非個人業績名稱', '測試顧客', '手術紀錄顯示設定', '消耗設定', 'RFM'] },
       { k: 'sys', t: '📊 系統狀況', s: '📊 系統', items: ['人員上線狀況', '試算表容量', '年度封存', '操作紀錄'] },
-      { k: 'rare', t: '🗂️ 不常用的匯入', s: '🗂️ 不常用', items: ['匯入財務拆帳', '匯入 POS', '最近的匯入'], rare: true }
+      { k: 'rare', t: '🗂️ 不常用的匯入', s: '🗂️ 不常用', items: [], rare: true }
     ];
+    // 匯入類卡片（標題關鍵字＋顯示名稱）；哪些放「不常用」由管理員勾選，存在系統裡
+    const IMPORT_CARDS = [
+      { kw: '匯入櫃台日報', t: '櫃台日報' }, { kw: '匯入品項日報', t: '品項日報' }, { kw: '匯入新客來源', t: '新客來源' },
+      { kw: '刀表同步', t: '刀表同步' }, { kw: '匯入消耗報表', t: '消耗報表' }, { kw: '匯入財務拆帳', t: '財務拆帳' },
+      { kw: '匯入 POS', t: 'POS 未消耗療程' }, { kw: '最近的匯入', t: '最近的匯入（可以復原）' }
+    ];
+    function rareList_() { return (adminData && adminData.rareImports) || ['匯入 POS', '最近的匯入']; }
+    function rareToolHtml_() {
+      const rare = rareList_();
+      return '<div class="ag-tool"><button type="button" class="mini-btn grey" onclick="var p=document.getElementById(\'rarePanel\'); p.style.display=p.style.display===\'none\'?\'block\':\'none\';">⚙️ 調整哪些放不常用</button>' +
+        '<div id="rarePanel" class="sub-panel" style="display:none; margin:8px 0 10px;"><b>勾選的放進「🗂️ 不常用」</b>' +
+        '<div class="hint" style="margin-top:2px;">存在系統裡，換手機或別台電腦也一樣。</div>' +
+        IMPORT_CARDS.map(function (c, i) {
+          return '<label style="display:flex; align-items:center; gap:8px; margin:8px 0 0; font-weight:600;"><input type="checkbox" class="rare-cb" data-kw="' + esc(c.kw) + '" style="width:auto;"' +
+            (rare.indexOf(c.kw) !== -1 ? ' checked' : '') + '> ' + esc(c.t) + '</label>';
+        }).join('') +
+        '<button type="button" class="mini-btn" id="rareBtn" style="margin-top:10px;" onclick="saveRare_()">儲存</button></div></div>';
+    }
+    function saveRare_() {
+      const list = Array.prototype.map.call(document.querySelectorAll('.rare-cb:checked'), function (el) { return el.dataset.kw; });
+      const btn = document.getElementById('rareBtn');
+      btn.disabled = true;
+      api().withSuccessHandler(function (saved) {
+        adminData.rareImports = saved;
+        showToast('✅ 已重新排好');
+        renderAdmin();
+      }).withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); }).saveRareImports(list);
+    }
     // 人員管理：離職名單的收合狀態（記在這台裝置）
     function offOpen_(v) {
       try { if (v === undefined) return localStorage.getItem('crmOffOpen') === '1'; localStorage.setItem('crmOffOpen', v ? '1' : ''); } catch (e) {}
@@ -2346,6 +2375,9 @@
     })();
     function adminGroup_() {
       const body = document.getElementById('adminBody');
+      const rare = rareList_();
+      ADMIN_GROUPS[0].items = IMPORT_CARDS.filter(function (c) { return rare.indexOf(c.kw) === -1; }).map(function (c) { return c.kw; });
+      ADMIN_GROUPS.filter(function (g) { return g.rare; })[0].items = IMPORT_CARDS.filter(function (c) { return rare.indexOf(c.kw) !== -1; }).map(function (c) { return c.kw; });
       const cards = Array.prototype.slice.call(body.children);
       const used = [];
       const title = function (c) { const t = c.querySelector('.section-title'); return t ? t.textContent : ''; };
@@ -2359,6 +2391,7 @@
         w.id = 'ag_' + g.k;
         w.innerHTML = '<button type="button" class="ag-head" onclick="agOpen_(\'' + g.k + '\')"><span>' + g.t + '</span><span class="ag-n"></span></button><div class="ag-body"></div>';
         const b = w.querySelector('.ag-body');
+        if (g.k === 'imp') b.insertAdjacentHTML('beforebegin', rareToolHtml_());
         g.items.forEach(function (kw) {
           for (let i = 0; i < cards.length; i++) {
             if (used.indexOf(i) === -1 && title(cards[i]).indexOf(kw) !== -1) { used.push(i); b.appendChild(cards[i]); break; }
