@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.1（自己勾選不常用的匯入）</div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.1<span id="verNote" style="display:none;">（版本說明只有管理員看得到）</span></div>
   </div>
 
   <script>
@@ -1033,6 +1033,7 @@
       saveToken_('');
       try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('crm_perf_') === 0) localStorage.removeItem(k); }); } catch (e) {}
       perfUser = null;
+      { const vn = document.getElementById('verNote'); if (vn) vn.style.display = 'none'; }
       perfStale = true;
       document.getElementById('perfBody').innerHTML = '';
       document.getElementById('adminBody').innerHTML = '';
@@ -1181,6 +1182,7 @@
       api()
         .withSuccessHandler(function (u) {
           perfUser = u;
+          const vn = document.getElementById('verNote'); if (vn) vn.style.display = u.sysAdmin ? 'inline' : 'none';   // 版本說明只給管理員看
           const tw = document.getElementById('newTestWrap');
           if (tw) tw.style.display = u.sysAdmin ? 'block' : 'none';          // 測試顧客選項：只有管理員
           // 網頁和後端版本不一致：提醒重新整理或更新 index.html
