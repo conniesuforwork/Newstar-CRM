@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.3<span id="verNote" style="display:none;">（消耗排除規則、修正匯入；消耗不再跳回載入中）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.4<span id="verNote" style="display:none;">（消耗放進個人業績、低標／高標）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.3';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.4';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -4979,8 +4979,10 @@
             '成交 ' + p.c + ' 筆' + (p.rc ? '・重複消費 ' + p.rc + ' 位' : '') + (p.sv ? '・服務 ' + p.sv + ' 人次' : '') + '　⭐ 評論 <b>' + p.rv + '</b>' + (tg.review ? ' / ' + tg.review + ' 則' : ' 則') +
             '<br>💳 現金 ' + money(p.cash || 0) + '（個人現金佔比 ' + ratioPct_(p.cashRatio) + '）' +
             (p.mainBranch ? '<br>🏆 佔' + esc(p.mainBranch) + '：業績 <b>' + ratioPct_(p.shareStore) + '</b>、現金 <b>' + ratioPct_(p.cashShareStore) + '</b>' : '') +
-            (p.shareGroup !== undefined ? '　佔集團：業績 ' + ratioPct_(p.shareGroup) + '、現金 ' + ratioPct_(p.cashShareGroup) : '') + '</div></div>';
-        }).join('') : '<div class="empty">這個月還沒有業績資料。</div>') + '</div>';
+            (p.shareGroup !== undefined ? '　佔集團：業績 ' + ratioPct_(p.shareGroup) + '、現金 ' + ratioPct_(p.cashShareGroup) : '') + '</div>' +
+            (perfUser.consumeOn ? '<div class="cs-slot" data-n="' + esc(p.name) + '"></div>' : '') + '</div>';
+        }).join('') : '<div class="empty">這個月還沒有業績資料。</div>') +
+        (perfUser.consumeOn ? '<div id="csExtraRows"></div>' : '') + '</div>';
 
       // 部門主管只看業績和達成：不顯示課程統計、承接、待承接、目標設定
       if (!d.deptHead) {
@@ -4992,7 +4994,7 @@
       document.getElementById('perfBody').innerHTML = html;
       perfGroup_('team');
       if (document.getElementById('mkBox')) { renderMkCtl_(); document.getElementById('mkBox').innerHTML = '<div class="empty">選好區間後按「查詢」。</div>'; }
-      if (d.deptHead) return;
+      if (d.deptHead) { if (perfUser.consumeOn) loadConsumeTeam_(d.monthKey, d.scope || ''); return; }
       loadClinicTargets_(d.monthKey);
       loadDaily_('');
       loadTargets();
@@ -5047,7 +5049,55 @@
       csFetch_(key, 'consumeTeamCard', function () { return 'T|' + csTeamArgs.month + '|' + csTeamArgs.scope === key; },
         renderConsumeTeam_, function (run) { run.getConsumeTeam({ month: month, scope: scope }); }, '💉　非手術消耗');
     }
+    // 💉 消耗區塊（低標／高標）：放在每個人的業績裡、個人頁也用
+    const CS_ZONE = { below: ['🔴 低於低標，會扣錢', '#F6DDD7', '#A8442F', '#D99A8A'], safe: ['🟢 安全區（不加不扣）', '#E3ECDD', '#4C6142', '#9DB38F'],
+      above: ['🏆 超過高標，有獎金', '#FFF1CC', '#8A6A2F', '#D9B65C'] };
+    function csZoneTag_(z) { const c = CS_ZONE[z]; return c ? '<span style="display:inline-block; font-size:13px; font-weight:800; border-radius:999px; padding:3px 10px; background:' + c[1] + '; color:' + c[2] + ';">' + c[0] + '</span>' : ''; }
+    function csBlock_(p, daysLeft, title) {
+      const lo = p.target || 0, hi = p.hi || 0, z = p.zone;
+      const wan = function (v) { return v >= 10000 && v % 10000 === 0 ? (v / 10000) + '萬' : money(v); };
+      let h = '<div style="margin-top:10px; background:#F7F4F0; border-radius:12px; padding:10px 12px;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-weight:800;">' +
+        '<span>💉 ' + (title || '非手術消耗') + ' ' + money(p.s) + '</span>' + (z ? csZoneTag_(z) : '<span class="row-meta">未設消耗標準</span>') + '</div>';
+      if (lo || hi) {
+        const max = Math.max(hi * 1.2, lo * 1.4, p.s, 1);
+        const mk = function (v, t) { return v ? '<div style="position:absolute; top:-4px; bottom:-4px; width:2px; background:#6B5A4C; left:' + (v / max * 100) + '%;">' +
+          '<span style="position:absolute; top:17px; left:-22px; font-size:11px; color:#6B5A4C; white-space:nowrap;">' + t + ' ' + wan(v) + '</span></div>' : ''; };
+        h += '<div style="position:relative; height:10px; border-radius:5px; background:#EAE3DA; margin:8px 0 20px;">' +
+          '<div style="position:absolute; left:0; top:0; bottom:0; border-radius:5px; width:' + Math.min(p.s / max * 100, 100) + '%; background:' + (CS_ZONE[z] ? CS_ZONE[z][3] : 'var(--secondary)') + ';"></div>' +
+          mk(lo, '低標') + mk(hi, '高標') + '</div>';
+        let tip = '';
+        if (z === 'below') {
+          const gap = lo - p.s;
+          tip = '還差 <b>' + money(gap) + '</b> 到低標' + (daysLeft ? '，剩 ' + daysLeft + ' 個工作天，平均每天 <b>' + money(gap / daysLeft) + '</b>' : '');
+        } else if (z === 'safe') {
+          tip = hi ? '還差 <b>' + money(hi - p.s) + '</b> 到高標（拿獎金）' : '已達低標（沒設高標）';
+        } else if (z === 'above') {
+          tip = '已超過高標 <b>' + money(p.s - hi) + '</b>';
+        }
+        h += '<div class="row-meta">' + tip + (p.light && p.light.level && z === 'below' ? '　' + ltBadge_(p.light, '低標') : '') + '</div>';
+      }
+      return h + '</div>';
+    }
+    // 把消耗放進「諮詢師業績」每個人的那一列；沒有業績的人（例如美容師）另外列在下面
+    function csFillRows_(r) {
+      const used = {};
+      document.querySelectorAll('.cs-slot').forEach(function (el) {
+        const p = r.people.filter(function (x) { return x.name === el.dataset.n; })[0];
+        el.innerHTML = p ? csBlock_(p, p.daysLeft) : '';
+        if (p) used[p.name] = true;
+      });
+      const ex = document.getElementById('csExtraRows');
+      if (!ex) return;
+      const rest = r.people.filter(function (p) { return !used[p.name]; });
+      ex.innerHTML = rest.length ? '<div class="group-title" style="margin-top:14px;">💆 只有消耗的人員（沒有個人業績，例如美容師）</div>' + rest.map(function (p) {
+        return '<div class="row-item"' + (p.canView ? ' style="cursor:pointer;" data-name="' + esc(p.name) + '" onclick="switchViewAs(this.dataset.name)"' : '') + '>' +
+          '<div class="row-top"><span class="row-name">' + esc(p.name) + (p.dept ? '<span class="dept-tag">' + esc(p.dept) + '</span>' : '') + '</span>' +
+          '<span class="row-meta">' + esc(p.branch || '') + (p.canView ? ' ›' : '') + '</span></div>' + csBlock_(p, p.daysLeft) + '</div>';
+      }).join('') : '';
+    }
     function renderConsumeTeam_(r) {
+      csFillRows_(r);
       const box = document.getElementById('consumeTeamCard');
       if (!box) return;
       box._data = r;
@@ -5055,11 +5105,8 @@
         .map(function (b) { return esc(b) + (r.imports[b] ? ' 匯入到 ' + esc(r.imports[b].slice(5).replace('-', '/')) : ' 還沒匯入'); }).join('　');
       let h = '<div class="card visible hero"><div class="label">💉 ' + esc(r.month.slice(5).replace(/^0/, '')) + ' 月非手術消耗' + (r.scope ? '（' + esc(r.scope) + '）' : '（全集團）') + csLock_(r.testing, r.open) + '</div>' +
         '<div class="big">' + money(r.s) + '</div>' +
-        (r.target ? '<div class="progress"><div style="width:' + Math.min(pctOf_(r.s, r.target), 100) + '%"></div></div>' +
-          '<div class="hint">' + (r.scope ? '店' : '各店') + '消耗目標 <b>' + money(r.target) + '</b>，已達成 ' + pctText_(r.s, r.target) +
-          (r.target > r.s && r.daysLeft ? '，還差 <b>' + money(r.target - r.s) + '</b>，剩 ' + r.daysLeft + ' 個工作天，平均每天 <b>' + money((r.target - r.s) / r.daysLeft) + '</b>' : '') + '</div>'
-          : '<div class="hint">還沒設定' + (r.scope ? '店' : '') + '消耗目標（在「👥 人員 → 🎯 設定業績目標」的店標題列填寫）。</div>') +
-        (r.light ? paceText_(r.light, '消耗') : '') +
+        (r.target || r.hi ? csBlock_({ s: r.s, target: r.target, hi: r.hi, zone: r.zone, light: r.light }, r.daysLeft, (r.scope ? '店' : '各店合計') + '消耗')
+          : '<div class="hint">還沒設定' + (r.scope ? '店' : '') + '消耗低標／高標（在「🎯 設定業績目標」的店標題列填寫）。</div>') +
         '<div class="hint">新客消耗 ' + money(r.ns) + '・舊客消耗 ' + money(r.os) + '（只顯示，不設目標）　共 ' + r.c + ' 筆' +
         (r.excluded ? '<br>已排除手術等不算消耗的項目 ' + money(r.excluded) + '（' + r.excludedN + ' 筆）' : '') +
         (imp ? '<br>📥 ' + imp : '') + '</div></div>';
@@ -5067,19 +5114,18 @@
       if (!r.scope && r.stores.length > 1) {
         h += '<div class="card visible"><div class="section-title">🏥　各店消耗</div>' + r.stores.map(function (st) {
           return '<div class="row-item"><div class="row-top"><span class="row-name">' + esc(st.name) + '</span><span class="row-meta"><b>' + money(st.s) + '</b>' +
-            (st.target ? '　目標 ' + money(st.target) + '（' + pctText_(st.s, st.target) + '）' : '') + '</span></div>' +
-            '<div class="row-meta">' + (st.light && st.light.level ? CS_LIGHT[st.light.level] + '　' : '') + '新客 ' + money(st.ns) + '・舊客 ' + money(st.os) +
+            (st.target ? '　低標 ' + money(st.target) : '') + (st.hi ? '・高標 ' + money(st.hi) : '') + '</span></div>' +
+            '<div class="row-meta">' + (st.zone ? csZoneTag_(st.zone) + '　' : '') + '新客 ' + money(st.ns) + '・舊客 ' + money(st.os) +
             (st.unN ? '　<span style="color:#9B3F2D;">未設定人員 ' + st.unN + ' 筆 ' + money(st.un) + '</span>' : '') + '</div></div>';
         }).join('') + '</div>';
       }
       // 個人排名
       h += '<div class="card visible"><div class="section-title">🏅　個人消耗排名</div>' +
         (r.people.length ? r.people.map(function (p, i) {
-          const lt = p.light && p.light.level ? CS_LIGHT[p.light.level] : (p.target ? '月初先不判斷' : '未設目標');
+          const lt = p.zone ? csZoneTag_(p.zone) : '未設消耗標準';
           return '<div class="row-item"><div class="row-top"><span class="row-name">' + (i + 1) + '. ' + esc(p.name) +
             '<span class="row-meta" style="font-weight:normal; margin-left:6px;">' + esc(p.branch || '') + ' ' + esc(p.dept || '') + '</span></span>' +
-            '<span class="row-meta"><b>' + money(p.s) + '</b>' + (p.target ? ' / ' + money(p.target) + '（' + pctText_(p.s, p.target) + '）' : '') + '</span></div>' +
-            (p.target ? '<div class="progress" style="margin:6px 0 4px;"><div style="width:' + Math.min(pctOf_(p.s, p.target), 100) + '%"></div></div>' : '') +
+            '<span class="row-meta"><b>' + money(p.s) + '</b>' + (p.target ? '　低標 ' + money(p.target) : '') + (p.hi ? '・高標 ' + money(p.hi) : '') + '</span></div>' +
             '<div class="row-meta">' + lt + '　新客 ' + money(p.ns) + '・舊客 ' + money(p.os) + '・' + p.c + ' 筆' +
             (p.canView ? '　<a href="#" data-n="' + esc(p.name) + '" onclick="switchViewAs(this.dataset.n); return false;">看明細</a>' : '') + '</div></div>';
         }).join('') : '<div class="empty">這個月還沒有歸屬到人員的消耗。</div>') + '</div>';
@@ -5131,14 +5177,11 @@
       if (!box) return;
       let h = '<div class="card visible"><div class="section-title">💉　本月消耗（非手術）' + csLock_(r.testing, r.open) + '</div>' +
         '<div class="big" style="font-size:30px; font-weight:800; margin:4px 0;">' + money(r.s) + '</div>';
-      if (r.target) {
-        h += '<div class="progress"><div style="width:' + Math.min(r.pct || 0, 100) + '%"></div></div>' +
-          '<div class="hint">消耗目標 <b>' + money(r.target) + '</b>，已達成 <b>' + r.pct + '%</b></div>' +
-          (r.left > 0 ? '<div class="hint">還差 <b>' + money(r.left) + '</b>' + (r.daysLeft ? '，剩 <b>' + r.daysLeft + '</b> 個工作天，平均每個工作天要做 <b>' + money(r.perDay) + '</b>' : '') + '</div>'
-            : '<div class="hint good">🎉 本月消耗目標已達成</div>') +
-          (r.light ? paceText_(r.light, '消耗') : '');
+      if (r.target || r.hi) {
+        h += csBlock_(r, r.daysLeft, '本月消耗') +
+          '<div class="hint">低於低標會扣錢；低標～高標不加不扣；超過高標有獎金。</div>';
       } else {
-        h += '<div class="hint">本月還沒設定消耗目標。</div>';
+        h += '<div class="hint">本月還沒設定消耗低標／高標。</div>';
       }
       h += '<div class="row-2" style="margin-top:10px;"><div class="sub-panel" style="margin:0;"><div class="row-meta">新客消耗</div><b>' + money(r.ns) + '</b></div>' +
         '<div class="sub-panel" style="margin:0;"><div class="row-meta">舊客消耗</div><b>' + money(r.os) + '</b></div></div>' +
@@ -5735,8 +5778,8 @@
     function drawTargets_(rows, ct) {
       const box = document.getElementById('tgTable');
       let lastBranch = null;
-      box.innerHTML = '<div class="tgt-grid"' + (ct ? ' style="grid-template-columns:1.2fr repeat(5, 1fr);"' : '') + ' oninput="tgSums_()"><span class="th">諮詢師</span><span class="th">總業績</span><span class="th">新客</span><span class="th">舊客</span>' +
-        (ct ? '<span class="th">💉 消耗</span>' : '') + '<span class="th">評論數</span>' +
+      box.innerHTML = '<div class="tgt-grid"' + (ct ? ' style="grid-template-columns:1.2fr repeat(6, 1fr);"' : '') + ' oninput="tgSums_()"><span class="th">諮詢師</span><span class="th">總業績</span><span class="th">新客</span><span class="th">舊客</span>' +
+        (ct ? '<span class="th">💉 低標</span><span class="th">💉 高標</span>' : '') + '<span class="th">評論數</span>' +
         rows.map(function (r) {
           const inp = function (k, v) { return '<input type="number" inputmode="numeric" data-k="' + k + '" data-b="' + esc(r.branch) + '" value="' + esc(v) + '" placeholder="0">'; };
           let head = '';
@@ -5744,13 +5787,15 @@
             lastBranch = r.branch;
             head = '<span class="tg-branch" data-b="' + esc(r.branch) + '" style="grid-column:1/-1; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px; margin-top:12px; padding:8px 12px; border-radius:10px; background:var(--primary-light); color:var(--primary-dark); font-weight:800;">' +
               '<span>🏥 ' + esc(r.branch) + '</span><span class="tg-sum" style="font-weight:600; font-size:13.5px;"></span>' +
-              (ct && ct.stores[r.branch] !== undefined ? '<span style="display:flex; align-items:center; gap:6px; font-size:13.5px; width:100%;">💉 店消耗目標 <input type="number" inputmode="numeric" class="tg-store" data-b="' + esc(r.branch) + '" value="' + esc(ct.stores[r.branch] || '') + '" placeholder="例如 2000000" style="flex:1; max-width:200px; padding:6px 8px; font-size:14px;"></span>' : '') +
+              (ct && ct.stores[r.branch] !== undefined ? '<span style="display:flex; align-items:center; gap:6px; font-size:13.5px; width:100%; flex-wrap:wrap;">💉 店消耗：低標 ' +
+                '<input type="number" inputmode="numeric" class="tg-store" data-b="' + esc(r.branch) + '" value="' + esc(ct.stores[r.branch] || '') + '" placeholder="低標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;">' +
+                ' 高標 <input type="number" inputmode="numeric" class="tg-store-hi" data-b="' + esc(r.branch) + '" value="' + esc((ct.storesHi || {})[r.branch] || '') + '" placeholder="高標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;"></span>' : '') +
               '</span>';
           }
           return head + '<span class="tg-name" data-n="' + esc(r.name) + '" style="font-weight:700;">' + esc(r.name) + (r.lead ? ' <span class="pay-tag">店長</span>' : '') + '</span>' +
-            inp('total', r.total) + inp('newT', r.newT) + inp('oldT', r.oldT) + (ct ? inp('consume', ct.persons[r.name] || '') : '') + inp('review', r.review);
+            inp('total', r.total) + inp('newT', r.newT) + inp('oldT', r.oldT) + (ct ? inp('consume', ct.persons[r.name] || '') + inp('consumeHi', (ct.personsHi || {})[r.name] || '') : '') + inp('review', r.review);
         }).join('') + '</div>' +
-        (ct ? '<div class="hint">💉 消耗＝非手術消耗的個人總目標（不分新舊客）。' + (ct.testing ? '🔒 消耗功能測試中，只有管理員看得到這一欄。' : '') + '</div>' : '');
+        (ct ? '<div class="hint">💉 非手術消耗（不分新舊客）：低於低標會扣錢、低標～高標不加不扣、超過高標有獎金。' + (ct.testing ? '🔒 消耗功能測試中，只有管理員看得到這兩欄。' : '') + '</div>' : '');
       tgSums_();
     }
 
@@ -5791,9 +5836,10 @@
       btn.innerHTML = '<span>儲存中...</span>';
       // 💉 消耗目標（有這一欄才存）
       const hasConsume = !!grid.querySelector('[data-k="consume"], .tg-store');
-      const cPersons = {}, cStores = {};
-      rows.forEach(function (r) { if (r.consume !== undefined) cPersons[r.name] = r.consume; });
+      const cPersons = {}, cPersonsHi = {}, cStores = {}, cStoresHi = {};
+      rows.forEach(function (r) { if (r.consume !== undefined) cPersons[r.name] = r.consume; if (r.consumeHi !== undefined) cPersonsHi[r.name] = r.consumeHi; });
       grid.querySelectorAll('.tg-store').forEach(function (el) { cStores[el.dataset.b] = el.value; });
+      grid.querySelectorAll('.tg-store-hi').forEach(function (el) { cStoresHi[el.dataset.b] = el.value; });
       const done = function () {
         btn.disabled = false;
         btn.innerHTML = '<span>儲存目標</span>';
@@ -5805,7 +5851,7 @@
           if (!hasConsume) { done(); return; }
           api().withSuccessHandler(done).withFailureHandler(function (err) {
             btn.disabled = false; btn.innerHTML = '<span>儲存目標</span>'; showToast('業績目標已存，但消耗目標儲存失敗：' + err.message);
-          }).saveConsumeTargets(document.getElementById('tgMonth').value, { persons: cPersons, stores: cStores });
+          }).saveConsumeTargets(document.getElementById('tgMonth').value, { persons: cPersons, personsHi: cPersonsHi, stores: cStores, storesHi: cStoresHi });
         })
         .withFailureHandler(function (err) {
           btn.disabled = false;
@@ -5948,7 +5994,8 @@
           (x.hasSource === false ? '<div class="row-meta" style="color:#9B3F2D;">這個月還沒有匯入新客來源明細表，新客數會是 0</div>' : '') +
           (x.consume ? '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">💉 當日消耗（非手術）<b>' + money(x.consume.day) + '</b>' +
             '<span class="row-meta">｜當月累計消耗 ' + money(x.consume.month) +
-            (x.consume.target ? '｜店消耗目標達成 <b>' + (Math.round(x.consume.month / x.consume.target * 1000) / 10) + '%</b>' : '') + '</span>' +
+            (x.consume.target ? '｜低標達成 <b>' + (Math.round(x.consume.month / x.consume.target * 1000) / 10) + '%</b>' : '') +
+            (x.consume.hi ? '｜高標達成 ' + (Math.round(x.consume.month / x.consume.hi * 1000) / 10) + '%' : '') + '</span>' +
             (r.consumeTesting ? ' <span class="pay-tag">🔒 測試中</span>' : '') +
             (!x.consume.imported ? '<div class="row-meta" style="color:#9B3F2D;">這天還沒匯入消耗報表' + (x.branch === '合計' ? '（有診所還沒匯入）' : '') + '</div>' : '') + '</div>' : '') + '</div>';
       };
