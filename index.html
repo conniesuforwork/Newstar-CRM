@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.5<span id="verNote" style="display:none;">（當日業績的消耗加上顏色進度）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.6<span id="verNote" style="display:none;">（離職且沒業績的人不列出）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.5';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.6';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -4969,7 +4969,7 @@
           const rowBg = lw === 3 ? ' pace-red' : lw === 2 ? ' pace-yellow' : '';
           return '<div class="row-item' + rowBg + '"' + click + (rowBg ? ' style="border-radius:12px; padding:10px;' + (p.canView ? ' cursor:pointer;' : '') + '"' : '') + '>' +
             '<div class="row-top"><span class="row-name">' + (i + 1) + '. ' + esc(p.name) +
-            (d.dept || !p.dept ? '' : '<span class="dept-tag">' + esc(p.dept) + '</span>') + '</span>' +
+            (d.dept || !p.dept ? '' : '<span class="dept-tag">' + esc(p.dept) + '</span>') + (p.left ? LEFT_TAG : '') + '</span>' +
             '<span class="amount">' + money(p.s) + (p.canView ? ' <span style="color:var(--text-muted); font-weight:400;">›</span>' : '') + '</span></div>' +
             (tg.total ? '<div class="progress" style="height:8px; margin:6px 0;"><div style="width:' + Math.min(pctOf_(p.s, tg.total), 100) + '%"></div></div>' : '') +
             (p.lights ? '<div>' + ltBadge_(p.lights.total, '總') + ltBadge_(p.lights.newC, '新客') + ltBadge_(p.lights.oldC, '舊客') + '</div>' : '') +
@@ -5086,6 +5086,7 @@
         bar + (tip ? '<div class="row-meta" style="color:' + (st ? st[2] : 'inherit') + ';">' + tip + '</div>' : '') +
         (c.need && !c.imported ? '<div class="row-meta" style="color:#9B3F2D;">這天還沒匯入消耗報表' + (isTotal ? '（有診所還沒匯入）' : '') + '</div>' : '') + '</div>';
     }
+    const LEFT_TAG = '<span style="margin-left:6px; font-size:12px; font-weight:700; color:#8C8279; background:#EEEAE5; border-radius:999px; padding:2px 8px; vertical-align:middle;">已離職</span>';
     // 💉 消耗區塊（低標／高標）：放在每個人的業績裡、個人頁也用
     const CS_ZONE = { below: ['🔴 低於低標，會扣錢', '#F6DDD7', '#A8442F', '#D99A8A'], safe: ['🟢 安全區（不加不扣）', '#E3ECDD', '#4C6142', '#9DB38F'],
       above: ['🏆 超過高標，有獎金', '#FFF1CC', '#8A6A2F', '#D9B65C'] };
@@ -5129,7 +5130,7 @@
       const rest = r.people.filter(function (p) { return !used[p.name]; });
       ex.innerHTML = rest.length ? '<div class="group-title" style="margin-top:14px;">💆 只有消耗的人員（沒有個人業績，例如美容師）</div>' + rest.map(function (p) {
         return '<div class="row-item"' + (p.canView ? ' style="cursor:pointer;" data-name="' + esc(p.name) + '" onclick="switchViewAs(this.dataset.name)"' : '') + '>' +
-          '<div class="row-top"><span class="row-name">' + esc(p.name) + (p.dept ? '<span class="dept-tag">' + esc(p.dept) + '</span>' : '') + '</span>' +
+          '<div class="row-top"><span class="row-name">' + esc(p.name) + (p.dept ? '<span class="dept-tag">' + esc(p.dept) + '</span>' : '') + (p.left ? LEFT_TAG : '') + '</span>' +
           '<span class="row-meta">' + esc(p.branch || '') + (p.canView ? ' ›' : '') + '</span></div>' + csBlock_(p, p.daysLeft) + '</div>';
       }).join('') : '';
     }
@@ -5160,7 +5161,7 @@
       h += '<div class="card visible"><div class="section-title">🏅　個人消耗排名</div>' +
         (r.people.length ? r.people.map(function (p, i) {
           const lt = p.zone ? csZoneTag_(p.zone) : '未設消耗標準';
-          return '<div class="row-item"><div class="row-top"><span class="row-name">' + (i + 1) + '. ' + esc(p.name) +
+          return '<div class="row-item"><div class="row-top"><span class="row-name">' + (i + 1) + '. ' + esc(p.name) + (p.left ? LEFT_TAG : '') +
             '<span class="row-meta" style="font-weight:normal; margin-left:6px;">' + esc(p.branch || '') + ' ' + esc(p.dept || '') + '</span></span>' +
             '<span class="row-meta"><b>' + money(p.s) + '</b>' + (p.target ? '　低標 ' + money(p.target) : '') + (p.hi ? '・高標 ' + money(p.hi) : '') + '</span></div>' +
             '<div class="row-meta">' + lt + '　新客 ' + money(p.ns) + '・舊客 ' + money(p.os) + '・' + p.c + ' 筆' +
