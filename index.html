@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.3<span id="verNote" style="display:none;">（消耗排除規則、修正匯入）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.3<span id="verNote" style="display:none;">（消耗排除規則、修正匯入；消耗不再跳回載入中）</span></div>
   </div>
 
   <script>
@@ -5010,12 +5010,42 @@
       return testing ? '<span style="margin-left:8px; font-size:12.5px; font-weight:700; color:#8A6A2F; background:#FFF1CC; border-radius:999px; padding:3px 10px;">🔒 測試中，人員還看不到（' +
         esc(String(open || '').replace(/-/g, '/')) + ' 開放）</span>' : '';
     }
+    // 消耗結果先記在這台裝置：業績頁重畫時直接放上次的數字，新的算好再換上；同一份還在算就不重複叫
+    const CS_MEM = {}, CS_FLIGHT = {};
+    function csCacheKey_(k) { return 'crm_cs_' + (perfUser ? perfUser.name : '') + '|' + k; }
+    function csCacheGet_(k) {
+      if (CS_MEM[k]) return CS_MEM[k];
+      try { const v = JSON.parse(localStorage.getItem(csCacheKey_(k)) || 'null'); if (v) CS_MEM[k] = v; return v; } catch (e) { return null; }
+    }
+    function csCacheSet_(k, v) { CS_MEM[k] = v; try { localStorage.setItem(csCacheKey_(k), JSON.stringify(v)); } catch (e) {} }
+    function csUpdating_(box, text) {
+      if (!box || box.querySelector('.cs-upd')) return;
+      box.insertAdjacentHTML('afterbegin', '<div class="hint cs-upd" style="text-align:center; margin:0 0 6px;">' + text + '</div>');
+    }
+    // 共用：先放快取 → 去後端拿最新（同一份在算就不再叫）→ 畫上去
+    function csFetch_(key, boxId, isCurrent, render, call, title) {
+      const box = document.getElementById(boxId);
+      const cached = csCacheGet_(key);
+      if (cached && box) { render(cached); csUpdating_(document.getElementById(boxId), '⏳ 先顯示上次的數字，正在更新…'); }
+      if (CS_FLIGHT[key]) return;
+      CS_FLIGHT[key] = true;
+      call(api().withSuccessHandler(function (r) {
+        delete CS_FLIGHT[key];
+        csCacheSet_(key, r);
+        if (isCurrent()) render(r);
+      }).withFailureHandler(function (err) {
+        delete CS_FLIGHT[key];
+        const b = document.getElementById(boxId);
+        if (!b || !isCurrent()) return;
+        if (csCacheGet_(key)) { const u = b.querySelector('.cs-upd'); if (u) u.textContent = '⚠️ 更新失敗，目前是上次的數字：' + err.message; }
+        else b.innerHTML = '<div class="card visible"><div class="section-title">' + title + '</div><div class="empty">' + esc(err.message) + '</div></div>';
+      }));
+    }
     function loadConsumeTeam_(month, scope) {
       csTeamArgs = { month: month, scope: scope };
-      api().withSuccessHandler(renderConsumeTeam_).withFailureHandler(function (err) {
-        const box = document.getElementById('consumeTeamCard');
-        if (box) box.innerHTML = '<div class="card visible"><div class="section-title">💉　非手術消耗</div><div class="empty">' + esc(err.message) + '</div></div>';
-      }).getConsumeTeam(csTeamArgs);
+      const key = 'T|' + month + '|' + scope;
+      csFetch_(key, 'consumeTeamCard', function () { return 'T|' + csTeamArgs.month + '|' + csTeamArgs.scope === key; },
+        renderConsumeTeam_, function (run) { run.getConsumeTeam({ month: month, scope: scope }); }, '💉　非手術消耗');
     }
     function renderConsumeTeam_(r) {
       const box = document.getElementById('consumeTeamCard');
@@ -5083,17 +5113,18 @@
       const person = document.getElementById('csAs' + btn.dataset.i).value;
       if (!person) { showToast('請先選擇人員'); return; }
       btn.disabled = true;
-      api().withSuccessHandler(function (nr) { renderConsumeTeam_(nr); perfStale = true; showToast('✅ 已把這筆消耗指定給 ' + person); })
+      api().withSuccessHandler(function (nr) { csCacheSet_('T|' + csTeamArgs.month + '|' + csTeamArgs.scope, nr); renderConsumeTeam_(nr); perfStale = true; showToast('✅ 已把這筆消耗指定給 ' + person); })
         .withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); })
         .assignConsume({ branch: x.branch, no: x.no, day: x.dk, person: person, month: csTeamArgs.month, scope: csTeamArgs.scope });
     }
 
     // ---------- 💉 非手術消耗：個人畫面 ----------
+    let csMineName = '';
     function loadConsumeMine_(name) {
-      api().withSuccessHandler(renderConsumeMine_).withFailureHandler(function (err) {
-        const box = document.getElementById('consumeMineCard');
-        if (box) box.innerHTML = '<div class="card visible"><div class="section-title">💉　本月消耗（非手術）</div><div class="empty">' + esc(err.message) + '</div></div>';
-      }).getConsumeMine({ name: name });
+      csMineName = name;
+      const key = 'M|' + name;
+      csFetch_(key, 'consumeMineCard', function () { return csMineName === name; },
+        renderConsumeMine_, function (run) { run.getConsumeMine({ name: name }); }, '💉　本月消耗（非手術）');
     }
     function renderConsumeMine_(r) {
       const box = document.getElementById('consumeMineCard');
