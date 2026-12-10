@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.4<span id="verNote" style="display:none;">（消耗放進個人業績、低標／高標）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.5<span id="verNote" style="display:none;">（當日業績的消耗加上顏色進度）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.4';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.5';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -5049,6 +5049,43 @@
       csFetch_(key, 'consumeTeamCard', function () { return 'T|' + csTeamArgs.month + '|' + csTeamArgs.scope === key; },
         renderConsumeTeam_, function (run) { run.getConsumeTeam({ month: month, scope: scope }); }, '💉　非手術消耗');
     }
+    // 📅 當日業績：消耗那一行（顏色跟「到這天為止的低標進度」比）
+    const CS_DAY = {
+      above: ['🏆 已過高標', '#FFF6DD', '#8A6A2F', '#D9B65C'], passLo: ['✅ 已過低標', '#EDF3E8', '#4C6142', '#9DB38F'],
+      green: ['🟢 進度正常', '#EDF3E8', '#4C6142', '#9DB38F'], yellow: ['🟡 稍微落後', '#FFF6DD', '#8A6A2F', '#E3C36B'],
+      red: ['🔴 落後', '#FBE9E5', '#A8442F', '#D99A8A'], miss: ['❌ 沒到低標', '#FBE9E5', '#A8442F', '#D99A8A'],
+      wait: ['⚪ 月初先不判斷', '#F7F4F0', '#948577', '#C9BDB0']
+    };
+    function csDayHtml_(c, isTotal, testing) {
+      const st = CS_DAY[c.status];
+      const pct = function (a, b) { return Math.round(a / b * 1000) / 10; };
+      let tip = '';
+      if (c.light && (c.status === 'green' || c.status === 'yellow' || c.status === 'red'))
+        tip = '低標進度 <b>' + Math.round(c.light.pct * 100) + '%</b>（到這天應做到 ' + money(c.light.expected) + '＝進度條上的虛線' + (c.light.gap ? '，還差 <b>' + money(c.light.gap) + '</b>' : '') + '）';
+      else if (c.status === 'passLo' && c.hi) tip = '還差 <b>' + money(c.hi - c.month) + '</b> 到高標';
+      else if (c.status === 'above') tip = '超過高標 <b>' + money(c.month - c.hi) + '</b>';
+      let bar = '';
+      if (c.target || c.hi) {
+        const max = Math.max(c.hi * 1.15, c.target * 1.3, c.month, 1);
+        const mk = function (v, t) { return v ? '<div style="position:absolute; top:-3px; bottom:-3px; width:2px; background:#6B5A4C; left:' + (v / max * 100) + '%;">' +
+          '<span style="position:absolute; top:13px; left:-18px; font-size:10.5px; color:#6B5A4C; white-space:nowrap;">' + t + '</span></div>' : ''; };
+        const exp = c.light && c.light.expected && c.status !== 'passLo' && c.status !== 'above'
+          ? '<div title="到這天應做到" style="position:absolute; top:-3px; bottom:-3px; width:0; border-left:2px dashed #948577; left:' + (c.light.expected / max * 100) + '%;"></div>' : '';
+        bar = '<div style="position:relative; height:8px; border-radius:4px; background:#EAE3DA; margin:8px 0 18px;">' +
+          '<div style="position:absolute; left:0; top:0; bottom:0; border-radius:4px; width:' + Math.min(c.month / max * 100, 100) + '%; background:' + (st ? st[3] : 'var(--secondary)') + ';"></div>' +
+          exp + mk(c.target, '低標') + mk(c.hi, '高標') + '</div>';
+      }
+      return '<div style="margin-top:8px; padding:10px 12px; border-radius:12px; background:' + (st ? st[1] : '#F7F4F0') + ';">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
+        '<span>💉 當日消耗（非手術）<b>' + money(c.day) + '</b></span>' +
+        (st ? '<span style="font-size:13px; font-weight:800; border-radius:999px; padding:3px 10px; background:#fff; color:' + st[2] + ';">' + st[0] + '</span>' : '') + '</div>' +
+        '<div class="row-meta">當月累計消耗 <b>' + money(c.month) + '</b>' +
+        (c.target ? '｜低標 ' + money(c.target) + '（' + pct(c.month, c.target) + '%）' : '') +
+        (c.hi ? '｜高標 ' + money(c.hi) + '（' + pct(c.month, c.hi) + '%）' : '') +
+        (!c.target && !c.hi ? '｜還沒設定店消耗低標／高標' : '') + (testing ? ' <span class="pay-tag">🔒 測試中</span>' : '') + '</div>' +
+        bar + (tip ? '<div class="row-meta" style="color:' + (st ? st[2] : 'inherit') + ';">' + tip + '</div>' : '') +
+        (c.need && !c.imported ? '<div class="row-meta" style="color:#9B3F2D;">這天還沒匯入消耗報表' + (isTotal ? '（有診所還沒匯入）' : '') + '</div>' : '') + '</div>';
+    }
     // 💉 消耗區塊（低標／高標）：放在每個人的業績裡、個人頁也用
     const CS_ZONE = { below: ['🔴 低於低標，會扣錢', '#F6DDD7', '#A8442F', '#D99A8A'], safe: ['🟢 安全區（不加不扣）', '#E3ECDD', '#4C6142', '#9DB38F'],
       above: ['🏆 超過高標，有獎金', '#FFF1CC', '#8A6A2F', '#D9B65C'] };
@@ -5992,12 +6029,7 @@
           '<div class="row-meta">當月累計 ' + money(x.monthTotal) + (x.rate !== null && x.rate !== undefined ? '｜當月完成率 <b>' + (Math.round(x.rate * 1000) / 10) + '%</b>' : '') + '</div>' +
           '<div class="row-meta">本月到 ' + esc(r.day.slice(5).replace('-', '/')) + '：新客（到診）' + x.newVisits + ' 位｜舊客（有消費）' + x.oldPaid + ' 位｜有消費總人數 ' + (x.newPaid + x.oldPaid) + ' 位</div>' +
           (x.hasSource === false ? '<div class="row-meta" style="color:#9B3F2D;">這個月還沒有匯入新客來源明細表，新客數會是 0</div>' : '') +
-          (x.consume ? '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">💉 當日消耗（非手術）<b>' + money(x.consume.day) + '</b>' +
-            '<span class="row-meta">｜當月累計消耗 ' + money(x.consume.month) +
-            (x.consume.target ? '｜低標達成 <b>' + (Math.round(x.consume.month / x.consume.target * 1000) / 10) + '%</b>' : '') +
-            (x.consume.hi ? '｜高標達成 ' + (Math.round(x.consume.month / x.consume.hi * 1000) / 10) + '%' : '') + '</span>' +
-            (r.consumeTesting ? ' <span class="pay-tag">🔒 測試中</span>' : '') +
-            (!x.consume.imported ? '<div class="row-meta" style="color:#9B3F2D;">這天還沒匯入消耗報表' + (x.branch === '合計' ? '（有診所還沒匯入）' : '') + '</div>' : '') + '</div>' : '') + '</div>';
+          (x.consume ? csDayHtml_(x.consume, x.branch === '合計', r.consumeTesting) : '') + '</div>';
       };
       card.innerHTML = '<div class="section-title" style="justify-content:space-between;">📅　當日業績' +
         '<input type="date" value="' + esc(r.day) + '" style="width:auto; padding:6px 10px; font-size:14px;" onchange="loadDaily_(this.value)"></div>' +
