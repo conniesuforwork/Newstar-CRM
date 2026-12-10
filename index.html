@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.2<span id="verNote" style="display:none;">（當日業績加上消耗）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.3<span id="verNote" style="display:none;">（消耗排除規則、修正匯入）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.2';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.3';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -2945,6 +2945,8 @@
                 if (line.indexOf('扣課日期') !== -1 && line.indexOf('單號') !== -1) { hi = i; break; }
               }
               if (hi < 0) return;
+              // 只讀「使用的課程與儲值」（有「接待」欄）；「儲值的加值」那張表是客人儲值，不是消耗
+              if (aoa[hi].map(function (x) { return String(x).replace(/\s+/g, ''); }).indexOf('接待') === -1) return;
               const h = aoa[hi].map(function (x) { return String(x).replace(/\s+/g, ''); });
               const col = function (k) { return h.indexOf(k); };
               const c = { tno: col('治療單單號'), consultant: col('諮詢人員'), no: col('單號'), day: col('扣課日期'), cid: col('編號'), cust: col('顧客'),
@@ -3044,7 +3046,7 @@
       const box = document.getElementById('csSetBox');
       if (!box) return;
       box.innerHTML = '<label style="margin-top:0;">不算消耗的項目（一行一個）</label>' +
-        '<div class="hint" style="margin-top:0;">比對 POS 的「項目／代號／名稱」，包含這些字的就不算消耗。預設：' + r.defaults.map(esc).join('、') + '</div>' +
+        '<div class="hint" style="margin-top:0;">比對 POS 的「項目／代號／名稱／諮詢人員」，包含這些字的就不算消耗（例如「贈」會排除所有贈送，「欣莘時尚」會排除員工消費）。預設：' + r.defaults.map(esc).join('、') + '</div>' +
         '<textarea id="csExcl" rows="5" style="width:100%;">' + esc(r.excl.join('\n')) + '</textarea>' +
         '<label>🔒 開放日期（這天起人員看得到自己的消耗）</label><input type="date" id="csOpen" value="' + esc(r.open) + '">' +
         '<div class="hint">' + (r.testing ? '🔒 目前測試中：只有管理員看得到消耗畫面。匯入、設定消耗目標都可以先做。' : '✅ 已開放：主管和人員都看得到。') + '</div>' +
@@ -5083,7 +5085,7 @@
       btn.disabled = true;
       api().withSuccessHandler(function (nr) { renderConsumeTeam_(nr); perfStale = true; showToast('✅ 已把這筆消耗指定給 ' + person); })
         .withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); })
-        .assignConsume({ branch: x.branch, no: x.no, person: person, month: csTeamArgs.month, scope: csTeamArgs.scope });
+        .assignConsume({ branch: x.branch, no: x.no, day: x.dk, person: person, month: csTeamArgs.month, scope: csTeamArgs.scope });
     }
 
     // ---------- 💉 非手術消耗：個人畫面 ----------
