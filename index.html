@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.1<span id="verNote" style="display:none;">（版本說明只有管理員看得到）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.2<span id="verNote" style="display:none;">（當日業績加上消耗）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.2';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -5912,7 +5912,12 @@
           '<div style="margin-top:4px;">新客 <b>' + x.newToday + '</b> 位｜新客成交 <b>' + x.dealToday + (x.onlineToday ? '＋' + x.onlineToday + '</b>（線上成交）' : '</b>') + '</div>' +
           '<div class="row-meta">當月累計 ' + money(x.monthTotal) + (x.rate !== null && x.rate !== undefined ? '｜當月完成率 <b>' + (Math.round(x.rate * 1000) / 10) + '%</b>' : '') + '</div>' +
           '<div class="row-meta">本月到 ' + esc(r.day.slice(5).replace('-', '/')) + '：新客（到診）' + x.newVisits + ' 位｜舊客（有消費）' + x.oldPaid + ' 位｜有消費總人數 ' + (x.newPaid + x.oldPaid) + ' 位</div>' +
-          (x.hasSource === false ? '<div class="row-meta" style="color:#9B3F2D;">這個月還沒有匯入新客來源明細表，新客數會是 0</div>' : '') + '</div>';
+          (x.hasSource === false ? '<div class="row-meta" style="color:#9B3F2D;">這個月還沒有匯入新客來源明細表，新客數會是 0</div>' : '') +
+          (x.consume ? '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed var(--border);">💉 當日消耗（非手術）<b>' + money(x.consume.day) + '</b>' +
+            '<span class="row-meta">｜當月累計消耗 ' + money(x.consume.month) +
+            (x.consume.target ? '｜店消耗目標達成 <b>' + (Math.round(x.consume.month / x.consume.target * 1000) / 10) + '%</b>' : '') + '</span>' +
+            (r.consumeTesting ? ' <span class="pay-tag">🔒 測試中</span>' : '') +
+            (!x.consume.imported ? '<div class="row-meta" style="color:#9B3F2D;">這天還沒匯入消耗報表' + (x.branch === '合計' ? '（有診所還沒匯入）' : '') + '</div>' : '') + '</div>' : '') + '</div>';
       };
       card.innerHTML = '<div class="section-title" style="justify-content:space-between;">📅　當日業績' +
         '<input type="date" value="' + esc(r.day) + '" style="width:auto; padding:6px 10px; font-size:14px;" onchange="loadDaily_(this.value)"></div>' +
