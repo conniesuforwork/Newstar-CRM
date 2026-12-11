@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.7<span id="verNote" style="display:none;">（消耗接待多人拆開判斷）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.7<span id="verNote" style="display:none;">（消耗標籤放在低標／高標刻度上）</span></div>
   </div>
 
   <script>
@@ -5098,12 +5098,19 @@
       const wan = function (v) { return v >= 10000 && v % 10000 === 0 ? (v / 10000) + '萬' : money(v); };
       let h = '<div style="margin-top:10px; background:#F7F4F0; border-radius:12px; padding:10px 12px;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-weight:800;">' +
-        '<span>💉 ' + (title || '非手術消耗') + ' ' + money(p.s) + '</span>' + (z ? csZoneTag_(z) : '<span class="row-meta">未設消耗標準</span>') + '</div>';
+        '<span>💉 ' + (title || '非手術消耗') + ' ' + money(p.s) + '</span>' + (z && (lo || hi) ? '' : z ? csZoneTag_(z) : '<span class="row-meta">未設消耗標準</span>') + '</div>';
       if (lo || hi) {
         const max = Math.max(hi * 1.2, lo * 1.4, p.s, 1);
+        // 區間標籤擺在對應的刻度上方：低於低標→低標線、安全→兩線中間、超過高標→高標線
+        const at = z === 'below' ? (lo || hi) : z === 'above' ? (hi || lo) : (lo && hi ? (lo + hi) / 2 : (lo || hi));
+        const pos = at / max * 100, tagPos = Math.min(Math.max(pos, 22), 78);
+        const zc = CS_ZONE[z];
+        if (zc) h += '<div style="position:relative; height:34px; margin-top:6px;">' +
+          '<span style="position:absolute; left:' + tagPos + '%; top:0; transform:translateX(-50%); white-space:nowrap;">' + csZoneTag_(z) + '</span>' +
+          '<span style="position:absolute; left:' + pos + '%; bottom:0; transform:translateX(-50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:7px solid ' + zc[1] + ';"></span></div>';
         const mk = function (v, t) { return v ? '<div style="position:absolute; top:-4px; bottom:-4px; width:2px; background:#6B5A4C; left:' + (v / max * 100) + '%;">' +
           '<span style="position:absolute; top:17px; left:-22px; font-size:11px; color:#6B5A4C; white-space:nowrap;">' + t + ' ' + wan(v) + '</span></div>' : ''; };
-        h += '<div style="position:relative; height:10px; border-radius:5px; background:#EAE3DA; margin:8px 0 20px;">' +
+        h += '<div style="position:relative; height:10px; border-radius:5px; background:#EAE3DA; margin:' + (zc ? '2px' : '8px') + ' 0 20px;">' +
           '<div style="position:absolute; left:0; top:0; bottom:0; border-radius:5px; width:' + Math.min(p.s / max * 100, 100) + '%; background:' + (CS_ZONE[z] ? CS_ZONE[z][3] : 'var(--secondary)') + ';"></div>' +
           mk(lo, '低標') + mk(hi, '高標') + '</div>';
         let tip = '';
