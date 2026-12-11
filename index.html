@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.6<span id="verNote" style="display:none;">（離職且沒業績的人不列出）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.7<span id="verNote" style="display:none;">（消耗接待多人拆開判斷）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.6';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.7';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -3012,6 +3012,8 @@
         (s.unassignedN ? '<div class="row-meta" style="color:#9B3F2D; margin-top:6px;">⚠️ 未設定人員 ' + s.unassignedN + ' 筆、' + money(s.unassigned) +
           '（只算進店的總額；主管可以在業績畫面的「💉 非手術消耗」指定給人員）</div>' : '') +
         (s.keptAssign ? '<div class="row-meta">↩️ 之前主管指定過人員的 ' + s.keptAssign + ' 筆，這次會保留</div>' : '') +
+        (s.multi && s.multi.length ? '<div class="group-title" style="color:#C0392B;">🚨 接待有重複人員（同時有好幾位美容師／諮詢師），無法判定 <span class="count-pill red">' + s.multi.length + '</span></div>' +
+          '<div class="row-meta" style="color:#C0392B;">' + s.multi.slice(0, 40).map(esc).join('<br>') + '<br>匯入後會放在「未設定人員」，請主管指定要算給誰。</div>' : '') +
         list('⚠️ 接待是美容師／諮詢師，但名字對不到人員（請到人員管理加別名）', s.unknownRecv, true) +
         list('🗑️ 這段日期報表裡已經沒有、會移除的舊資料', s.gone, true) +
         list('ℹ️ 檔案裡同一個單號出現兩次（只留一筆）', s.dupInFile) +
@@ -5170,12 +5172,13 @@
       // 未設定人員
       const un = r.unassigned;
       h += '<div class="card visible"><div class="section-title">⚠️　未設定人員<span class="count-pill' + (un.length ? ' red' : '') + '">' + un.length + '</span></div>' +
+        (r.multiN ? '<div style="background:#FBE3DF; color:#C0392B; font-weight:800; border-radius:10px; padding:8px 12px; margin-bottom:8px;">🚨 有 ' + r.multiN + ' 筆接待有重複人員（同時有好幾位美容師／諮詢師），無法判定，請先確認並指定</div>' : '') +
         '<div class="hint" style="margin-top:0;">接待不是美容師／諮詢師（例如護理師）、空白，或名字對不到人員的消耗。只算進店的總額' +
         (un.length ? '，共 <b>' + money(r.unassignedSum) + '</b>' : '') + '。要算給某位人員，選人後按「指定」。</div>' +
         (un.length ? '<details' + (un.length <= 8 ? ' open' : '') + '><summary class="row-meta" style="cursor:pointer;">展開明細（' + un.length + ' 筆）</summary>' + un.map(function (x, i) {
-          return '<div class="row-item"><div class="row-top"><span class="row-name" style="font-size:15px;">' + esc(x.day) + '　' + esc(x.cust) + '　' + esc(x.name || x.item) + '</span>' +
+          return '<div class="row-item"' + (x.multi ? ' style="background:#FDF1EE; border-radius:10px; padding:10px;"' : '') + '><div class="row-top"><span class="row-name" style="font-size:15px;">' + esc(x.day) + '　' + esc(x.cust) + '　' + esc(x.name || x.item) + '</span>' +
             '<span class="row-meta"><b>' + money(x.amount) + '</b></span></div>' +
-            '<div class="row-meta">' + (r.scope ? '' : esc(x.branch) + '　') + esc(x.reason) + (x.consultant ? '　諮詢：' + esc(x.consultant) : '') + '　單號 ' + esc(x.no) + '</div>' +
+            '<div class="row-meta"' + (x.multi ? ' style="color:#C0392B; font-weight:700;"' : '') + '>' + (r.scope ? '' : esc(x.branch) + '　') + esc(x.reason) + (x.consultant ? '　諮詢：' + esc(x.consultant) : '') + '　單號 ' + esc(x.no) + '</div>' +
             '<div class="row-actions" style="align-items:center; margin-top:6px;"><select id="csAs' + i + '" style="width:auto; padding:7px 34px 7px 10px; font-size:14px;">' +
             '<option value="">指定給…</option>' + r.assignable.filter(function (p) { return !x.branch || p.branch === x.branch || !r.scope; }).map(function (p) {
               return '<option value="' + esc(p.name) + '">' + esc(p.name) + '（' + esc(p.branch) + ' ' + esc(p.dept) + '）</option>';
