@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.8<span id="verNote" style="display:none;">（消耗：Excel 開過的檔案也讀得到第二位接待）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.9<span id="verNote" style="display:none;">（美容部消耗：各店分開看）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.8';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.9';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -5155,6 +5155,19 @@
           '<span class="row-meta">' + esc(p.branch || '') + (p.canView ? ' ›' : '') + '</span></div>' + csBlock_(p, p.daysLeft) + '</div>';
       }).join('') : '';
     }
+    // 💆 美容部消耗：各店一條（美容部人員在哪家店消耗就算哪家店；減重不算）
+    function csBeautyHtml_(list) {
+      if (!list || !list.length) return '';
+      return '<div class="card visible"><div class="section-title">💆　美容部消耗（各店分開看）</div>' + list.map(function (b) {
+        return '<div style="margin-top:6px;"><div style="font-weight:800;">🏥 ' + esc(b.branch) + '</div>' +
+          csBlock_({ s: b.s, target: b.target, hi: b.hi, zone: b.zone, light: b.light }, b.daysLeft, '美容部消耗') +
+          (!b.target && !b.hi ? '<div class="hint">還沒設定這家店的美容部消耗低標／高標（在「🎯 設定業績目標」的店標題列）。</div>' : '') +
+          (b.people.length ? '<details style="margin-top:6px;"><summary class="row-meta" style="cursor:pointer;">每位美容部人員（' + b.people.length + ' 位）</summary>' +
+            b.people.map(function (x) { return '<div class="sub-row" style="padding-left:0;"><span>' + esc(x.name) + '</span><b>' + money(x.s) + '</b></div>'; }).join('') + '</details>' : '') +
+          '</div>';
+      }).join('<hr style="border:none; border-top:1px dashed var(--border); margin:12px 0;">') +
+        '<div class="hint">美容部人員（含主管）在哪家店消耗就算哪家店；板橋美容師的 🏋️ 減重消耗不算美容部，但有算店消耗。</div></div>';
+    }
     function renderConsumeTeam_(r) {
       csFillRows_(r);
       const box = document.getElementById('consumeTeamCard');
@@ -5178,6 +5191,7 @@
             (st.unN ? '　<span style="color:#9B3F2D;">未設定人員 ' + st.unN + ' 筆 ' + money(st.un) + '</span>' : '') + '</div></div>';
         }).join('') + '</div>';
       }
+      h += csBeautyHtml_(r.beauty);
       // 個人排名
       h += '<div class="card visible"><div class="section-title">🏅　個人消耗排名</div>' +
         (r.people.length ? r.people.map(function (p, i) {
@@ -5241,7 +5255,8 @@
         h += csBlock_(r, r.daysLeft, '本月消耗') +
           '<div class="hint">低於低標會扣錢；低標～高標不加不扣；超過高標有獎金。</div>';
       } else {
-        h += '<div class="hint">本月還沒設定消耗低標／高標。</div>';
+        h += '<div class="hint">' + (r.beauty ? '主管看的是各店的美容部消耗（見下方）。' : '本月還沒設定消耗低標／高標。') + '</div>';
+        if (r.wl) h += '<div class="row-meta" style="margin-top:6px; color:#3E5A6E; font-weight:700;">🏋️ 減重消耗 ' + money(r.wl) + (r.wlN ? '（' + r.wlN + ' 筆）' : '') + '<span style="font-weight:500;">　額外抽成，不算個人、有算店消耗</span></div>';
       }
       h += '<div class="row-2" style="margin-top:10px;"><div class="sub-panel" style="margin:0;"><div class="row-meta">新客消耗</div><b>' + money(r.ns) + '</b></div>' +
         '<div class="sub-panel" style="margin:0;"><div class="row-meta">舊客消耗</div><b>' + money(r.os) + '</b></div></div>' +
@@ -5264,7 +5279,7 @@
             '　<span class="pay-tag">' + (x.isNew ? '新客' : '舊客') + '</span>' + (x.by === '指定' ? ' <span class="pay-tag">主管指定</span>' : '') + '</span><b>' + money(x.amount) + '</b></div>';
         }).join('') + '</details>';
       }
-      box.innerHTML = h + '</div>';
+      box.innerHTML = h + '</div>' + csBeautyHtml_(r.beauty);
     }
 
     // ---------- ⭐ 評論待確認（同月同名，但 Google 帳號不同） ----------
@@ -5864,7 +5879,10 @@
               '<span>🏥 ' + esc(r.branch) + '</span><span class="tg-sum" style="font-weight:600; font-size:13.5px;"></span>' +
               (ct && ct.stores[r.branch] !== undefined ? '<span style="display:flex; align-items:center; gap:6px; font-size:13.5px; width:100%; flex-wrap:wrap;">💉 店消耗：低標 ' +
                 '<input type="number" inputmode="numeric" class="tg-store" data-b="' + esc(r.branch) + '" value="' + esc(ct.stores[r.branch] || '') + '" placeholder="低標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;">' +
-                ' 高標 <input type="number" inputmode="numeric" class="tg-store-hi" data-b="' + esc(r.branch) + '" value="' + esc((ct.storesHi || {})[r.branch] || '') + '" placeholder="高標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;"></span>' : '') +
+                ' 高標 <input type="number" inputmode="numeric" class="tg-store-hi" data-b="' + esc(r.branch) + '" value="' + esc((ct.storesHi || {})[r.branch] || '') + '" placeholder="高標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;"></span>' +
+                '<span style="display:flex; align-items:center; gap:6px; font-size:13.5px; width:100%; flex-wrap:wrap;">💆 美容部消耗：低標 ' +
+                '<input type="number" inputmode="numeric" class="tg-beauty" data-b="' + esc(r.branch) + '" value="' + esc((ct.beauty || {})[r.branch] || '') + '" placeholder="低標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;">' +
+                ' 高標 <input type="number" inputmode="numeric" class="tg-beauty-hi" data-b="' + esc(r.branch) + '" value="' + esc((ct.beautyHi || {})[r.branch] || '') + '" placeholder="高標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;"></span>' : '') +
               '</span>';
           }
           return head + '<span class="tg-name" data-n="' + esc(r.name) + '" style="font-weight:700;">' + esc(r.name) + (r.lead ? ' <span class="pay-tag">店長</span>' : '') + '</span>' +
@@ -5915,6 +5933,9 @@
       rows.forEach(function (r) { if (r.consume !== undefined) cPersons[r.name] = r.consume; if (r.consumeHi !== undefined) cPersonsHi[r.name] = r.consumeHi; });
       grid.querySelectorAll('.tg-store').forEach(function (el) { cStores[el.dataset.b] = el.value; });
       grid.querySelectorAll('.tg-store-hi').forEach(function (el) { cStoresHi[el.dataset.b] = el.value; });
+      const cBeauty = {}, cBeautyHi = {};
+      grid.querySelectorAll('.tg-beauty').forEach(function (el) { cBeauty[el.dataset.b] = el.value; });
+      grid.querySelectorAll('.tg-beauty-hi').forEach(function (el) { cBeautyHi[el.dataset.b] = el.value; });
       const done = function () {
         btn.disabled = false;
         btn.innerHTML = '<span>儲存目標</span>';
@@ -5926,7 +5947,7 @@
           if (!hasConsume) { done(); return; }
           api().withSuccessHandler(done).withFailureHandler(function (err) {
             btn.disabled = false; btn.innerHTML = '<span>儲存目標</span>'; showToast('業績目標已存，但消耗目標儲存失敗：' + err.message);
-          }).saveConsumeTargets(document.getElementById('tgMonth').value, { persons: cPersons, personsHi: cPersonsHi, stores: cStores, storesHi: cStoresHi });
+          }).saveConsumeTargets(document.getElementById('tgMonth').value, { persons: cPersons, personsHi: cPersonsHi, stores: cStores, storesHi: cStoresHi, beauty: cBeauty, beautyHi: cBeautyHi });
         })
         .withFailureHandler(function (err) {
           btn.disabled = false;
