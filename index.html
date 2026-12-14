@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.0<span id="verNote" style="display:none;">（目標搬到系統管理、行銷分析移到最下面）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.0<span id="verNote" style="display:none;">（目標表分諮詢師／美容師）</span></div>
   </div>
 
   <script>
@@ -5885,8 +5885,15 @@
     }
     function drawTargets_(rows, ct) {
       const box = document.getElementById('tgTable');
-      let lastBranch = null;
-      box.innerHTML = '<div class="tgt-grid"' + (ct ? ' style="grid-template-columns:1.2fr repeat(6, 1fr);"' : '') + ' oninput="tgSums_()"><span class="th">諮詢師</span><span class="th">總業績</span><span class="th">新客</span><span class="th">舊客</span>' +
+      let lastBranch = null, lastDept = null;
+      // 每家店裡再分「諮詢師／美容師／其他」，方便輸入（店的順序照原本）
+      const bOrder = [];
+      rows.forEach(function (r) { if (bOrder.indexOf(r.branch) === -1) bOrder.push(r.branch); });
+      const dRank = function (d) { return d === '諮詢部' ? 0 : d === '美容部' ? 1 : 2; };
+      rows = rows.slice().sort(function (a, b) {
+        return bOrder.indexOf(a.branch) - bOrder.indexOf(b.branch) || dRank(a.dept) - dRank(b.dept) || String(a.name).localeCompare(String(b.name), 'zh-Hant');
+      });
+      box.innerHTML = '<div class="tgt-grid"' + (ct ? ' style="grid-template-columns:1.2fr repeat(6, 1fr);"' : '') + ' oninput="tgSums_()"><span class="th">人員</span><span class="th">總業績</span><span class="th">新客</span><span class="th">舊客</span>' +
         (ct ? '<span class="th">💉 低標</span><span class="th">💉 高標</span>' : '') + '<span class="th">評論數</span>' +
         rows.map(function (r) {
           const inp = function (k, v) { return '<input type="number" inputmode="numeric" data-k="' + k + '" data-b="' + esc(r.branch) + '" value="' + esc(v) + '" placeholder="0">'; };
@@ -5902,6 +5909,12 @@
                 '<input type="number" inputmode="numeric" class="tg-beauty" data-b="' + esc(r.branch) + '" value="' + esc((ct.beauty || {})[r.branch] || '') + '" placeholder="低標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;">' +
                 ' 高標 <input type="number" inputmode="numeric" class="tg-beauty-hi" data-b="' + esc(r.branch) + '" value="' + esc((ct.beautyHi || {})[r.branch] || '') + '" placeholder="高標" style="flex:1; max-width:150px; padding:6px 8px; font-size:14px;"></span>' : '') +
               '</span>';
+            lastDept = null;
+          }
+          if (dRank(r.dept) !== lastDept) {  // 小標題：諮詢師／美容師／其他
+            lastDept = dRank(r.dept);
+            head += '<span class="tg-dept" style="grid-column:1/-1; margin-top:8px; padding:4px 10px; border-left:4px solid var(--primary); font-weight:800; font-size:14px; color:var(--primary-dark);">' +
+              (lastDept === 0 ? '💬 諮詢師' : lastDept === 1 ? '💆 美容師' : '👤 其他部門') + '</span>';
           }
           return head + '<span class="tg-name" data-n="' + esc(r.name) + '" style="font-weight:700;">' + esc(r.name) + (r.lead ? ' <span class="pay-tag">店長</span>' : '') + '</span>' +
             inp('total', r.total) + inp('newT', r.newT) + inp('oldT', r.oldT) + (ct ? inp('consume', ct.persons[r.name] || '') + inp('consumeHi', (ct.personsHi || {})[r.name] || '') : '') + inp('review', r.review);
