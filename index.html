@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.7<span id="verNote" style="display:none;">（消耗標籤放在低標／高標刻度上）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.8<span id="verNote" style="display:none;">（板橋美容師減重另外拉出）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.7';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v54.8';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -3050,6 +3050,10 @@
       box.innerHTML = '<label style="margin-top:0;">不算消耗的項目（一行一個）</label>' +
         '<div class="hint" style="margin-top:0;">比對 POS 的「項目／代號／名稱／諮詢人員」，包含這些字的就不算消耗（例如「贈」會排除所有贈送，「欣莘時尚」會排除員工消費）。預設：' + r.defaults.map(esc).join('、') + '</div>' +
         '<textarea id="csExcl" rows="5" style="width:100%;">' + esc(r.excl.join('\n')) + '</textarea>' +
+        '<label>🏋️ 減重關鍵字（' + esc((r.wlBranches || []).join('、')) + '的美容師）</label>' +
+        '<div class="hint" style="margin-top:0;">美容師賣的、接待的品項包含這些字就算「減重」：業績和消耗都另外列出、只算額外抽成，不算她個人達成；店的營收和店消耗照算。' +
+        '業績比對財務拆帳的大／中／小項，消耗比對 POS 的項目／代號／名稱。預設：' + (r.wlDefaults || []).map(esc).join('、') + '</div>' +
+        '<textarea id="csWlKw" rows="4" style="width:100%;">' + esc((r.wlKw || []).join('\n')) + '</textarea>' +
         '<label>🔒 開放日期（這天起人員看得到自己的消耗）</label><input type="date" id="csOpen" value="' + esc(r.open) + '">' +
         '<div class="hint">' + (r.testing ? '🔒 目前測試中：只有管理員看得到消耗畫面。匯入、設定消耗目標都可以先做。' : '✅ 已開放：主管和人員都看得到。') + '</div>' +
         '<button type="button" class="add-item-btn" id="csSetBtn" onclick="saveConsumeSettings_()">儲存消耗設定</button>';
@@ -3059,7 +3063,7 @@
       btn.disabled = true;
       api().withSuccessHandler(function (r) { renderConsumeInfo_(r); perfStale = true; showToast('✅ 消耗設定已儲存'); })
         .withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); })
-        .saveConsumeSettings({ excl: document.getElementById('csExcl').value, open: document.getElementById('csOpen').value });
+        .saveConsumeSettings({ excl: document.getElementById('csExcl').value, open: document.getElementById('csOpen').value, wlKw: document.getElementById('csWlKw').value });
     }
 
     function saveNonPersonUI() {
@@ -4982,6 +4986,7 @@
             '<br>💳 現金 ' + money(p.cash || 0) + '（個人現金佔比 ' + ratioPct_(p.cashRatio) + '）' +
             (p.mainBranch ? '<br>🏆 佔' + esc(p.mainBranch) + '：業績 <b>' + ratioPct_(p.shareStore) + '</b>、現金 <b>' + ratioPct_(p.cashShareStore) + '</b>' : '') +
             (p.shareGroup !== undefined ? '　佔集團：業績 ' + ratioPct_(p.shareGroup) + '、現金 ' + ratioPct_(p.cashShareGroup) : '') + '</div>' +
+            (p.wl ? '<div style="margin-top:8px; background:#EEF4F8; color:#3E5A6E; border-radius:10px; padding:8px 12px; font-weight:700;">🏋️ 減重業績 ' + money(p.wl.s) + '（' + p.wl.c + ' 筆）<span class="row-meta" style="font-weight:500;">　額外抽成，不算個人達成</span></div>' : '') +
             (perfUser.consumeOn ? '<div class="cs-slot" data-n="' + esc(p.name) + '"></div>' : '') + '</div>';
         }).join('') : '<div class="empty">這個月還沒有業績資料。</div>') +
         (perfUser.consumeOn ? '<div id="csExtraRows"></div>' : '') + '</div>';
@@ -5124,6 +5129,7 @@
         }
         h += '<div class="row-meta">' + tip + (p.light && p.light.level && z === 'below' ? '　' + ltBadge_(p.light, '低標') : '') + '</div>';
       }
+      if (p.wl) h += '<div class="row-meta" style="margin-top:6px; color:#3E5A6E; font-weight:700;">🏋️ 減重消耗 ' + money(p.wl) + (p.wlN ? '（' + p.wlN + ' 筆）' : '') + '<span style="font-weight:500;">　額外抽成，不算個人、有算店消耗</span></div>';
       return h + '</div>';
     }
     // 把消耗放進「諮詢師業績」每個人的那一列；沒有業績的人（例如美容師）另外列在下面
@@ -5234,6 +5240,11 @@
       h += '<div class="row-2" style="margin-top:10px;"><div class="sub-panel" style="margin:0;"><div class="row-meta">新客消耗</div><b>' + money(r.ns) + '</b></div>' +
         '<div class="sub-panel" style="margin:0;"><div class="row-meta">舊客消耗</div><b>' + money(r.os) + '</b></div></div>' +
         '<div class="hint">新客／舊客只顯示，不設目標。共 ' + r.c + ' 筆（含 0 元的贈送療程）。</div>';
+      if (r.wlList && r.wlList.length) {
+        h += '<details style="margin-top:8px;"><summary class="row-meta" style="cursor:pointer; color:#3E5A6E;">🏋️ 減重消耗明細（' + r.wlList.length + ' 筆，不算個人）</summary>' + r.wlList.map(function (x) {
+          return '<div class="sub-row" style="padding-left:0;"><span>' + esc(x.day) + '　' + esc(x.cust) + '　' + esc(x.item) + '</span><b>' + money(x.amount) + '</b></div>';
+        }).join('') + '</details>';
+      }
       if (r.daily.length) {
         const mx = Math.max.apply(null, r.daily.map(function (x) { return x.s; }).concat([1]));
         h += '<div class="group-title">每日消耗</div>' + r.daily.map(function (x) {
@@ -5483,6 +5494,16 @@
       }
       // 我的業績異動（新的標「新」）
       html += changeCardHtml_('🔔　我的業績異動', d.changes, false);
+
+      // 🏋️ 減重業績（板橋美容師：額外抽成，不算個人達成）
+      if (d.wl) {
+        html += '<div class="card visible"><div class="section-title">🏋️　本月減重業績（額外抽成）</div>' +
+          '<div class="big" style="font-size:28px; font-weight:800; margin:4px 0;">' + money(d.wl.s) + '</div>' +
+          '<div class="hint">共 ' + d.wl.c + ' 筆。減重只算額外抽成，<b>不算進妳的個人業績、達成率和燈號</b>，但會算進店的營收。</div>' +
+          '<details style="margin-top:6px;"><summary class="row-meta" style="cursor:pointer;">每一筆（' + d.wl.list.length + ' 筆）</summary>' +
+          d.wl.list.map(function (x) { return '<div class="sub-row" style="padding-left:0;"><span>' + esc(x.date) + '　' + esc(x.customer) + '　' + esc(x.item) + '</span><b>' + money(x.amount) + '</b></div>'; }).join('') +
+          '</details></div>';
+      }
 
       // 💉 非手術消耗
       if (perfUser.consumeOn) html += '<div id="consumeMineCard"><div class="card visible"><div class="section-title">💉　本月消耗（非手術）</div><div class="empty">載入中...</div></div></div>';
