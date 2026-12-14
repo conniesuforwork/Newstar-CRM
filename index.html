@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.0<span id="verNote" style="display:none;">（目標只有管理員能改、主管不列個人目標）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.0<span id="verNote" style="display:none;">（目標搬到系統管理、行銷分析移到最下面）</span></div>
   </div>
 
   <script>
@@ -2272,6 +2272,9 @@
         '<div><label>選擇檔案</label><input type="file" id="csFile" accept=".xlsx,.xls" style="font-size:15px;" onchange="readConsumeFile(this)"></div></div>' +
         '<div id="csPreview"></div></div>';
       html += '<div class="card visible"><div class="section-title">💉　消耗設定</div><div id="csSetBox"><div class="empty">讀取中...</div></div></div>';
+      // 🎯 目標設定（只有管理員能改，所以放在系統管理）
+      html += '<div class="card visible" id="clinicTargetCard"><div class="section-title">🏥　診所業績目標</div><div class="empty">載入中...</div></div>';
+      html += targetCardHtml();
 
       html += '<div class="card visible"><div class="section-title">📎　舊評論對應顧客</div>' +
         '<div class="hint" style="margin-top:0;">以前登記的 Google 評論只有姓名。系統先用手機對，沒有手機的看姓名在顧客資料裡是不是只有一位，是就自動對上；同名有好幾位的請選是哪一位。對上後就算進「2 年內最多 2 次」。</div>' +
@@ -2287,6 +2290,8 @@
       renderStageEdit_();
       loadKnifeVis_();
       loadConsumeInfo_();
+      loadClinicTargets_(localDateStr().slice(0, 7));
+      loadTargets();
       if (adminTempNotice) {
         const t = adminTempNotice;
         adminTempNotice = null;
@@ -2334,6 +2339,7 @@
     const ADMIN_GROUPS = [
       { k: 'imp', t: '📥 匯入報表（常用）', s: '📥 匯入', items: [] },
       { k: 'todo', t: '✅ 待處理／核對', s: '✅ 待處理', items: ['拆帳待處理', '課程剩餘量差異', '疑似重複', '修正消費紀錄', '補建顧客資料', '舊評論對應顧客'] },
+      { k: 'tgt', t: '🎯 目標設定', s: '🎯 目標', items: ['診所業績目標', '設定業績目標'] },
       { k: 'set', t: '⚙️ 設定', s: '⚙️ 設定', items: ['人員管理', '診所設定', '公休與國定假日', '部門設定', '療程細項', '療程大類', '關懷提醒設定', '非個人業績名稱', '測試顧客', '手術紀錄顯示設定', '消耗設定', 'RFM'] },
       { k: 'sys', t: '📊 系統狀況', s: '📊 系統', items: ['人員上線狀況', '試算表容量', '年度封存', '操作紀錄'] },
       { k: 'rare', t: '🗂️ 不常用的匯入', s: '🗂️ 不常用', items: [], rare: true }
@@ -5001,16 +5007,12 @@
       if (!d.deptHead) {
         html += '<div id="courseSumCard"></div><div id="takeoverCard"></div><div id="unassignedCard"></div><div id="splitPayCard"></div>';
         if (perfUser.consumeOn) html += '<div id="consumeTeamCard"><div class="card visible"><div class="section-title">💉　非手術消耗</div><div class="empty">載入中...</div></div></div>';
-        html += '<div class="card visible" id="clinicTargetCard"><div class="section-title">🏥　診所業績目標</div><div class="empty">載入中...</div></div>';
-        html += targetCardHtml();
       }
       document.getElementById('perfBody').innerHTML = html;
       perfGroup_('team');
       if (document.getElementById('mkBox')) { renderMkCtl_(); document.getElementById('mkBox').innerHTML = '<div class="empty">選好區間後按「查詢」。</div>'; }
       if (d.deptHead) { if (perfUser.consumeOn) loadConsumeTeam_(d.monthKey, d.scope || ''); return; }
-      loadClinicTargets_(d.monthKey);
       loadDaily_('');
-      loadTargets();
       loadTakeoverCards_();
       loadCourseSummary_(d.scope);
       loadSplitPay_(d.monthKey, d.scope || '');
@@ -5556,12 +5558,13 @@
         { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] }
       ],
       team: [
-        { k: 'today', t: '📅 今日與進度', s: '📅 今日', items: ['#dailyCard', '本月進度', '#clinicTargetCard'] },
-        { k: 'people', t: '👥 人員', s: '👥 人員', items: ['諮詢師業績', '#targetCard'] },
-        { k: 'ana', t: '💰 業績分析', s: '💰 分析', items: ['各診所', '療程類別業績', '品項銷售', '付款結構', '#reviewIssueCard', 'Google 評論進度', '行銷新客分析'] },
+        { k: 'today', t: '📅 今日與進度', s: '📅 今日', items: ['#dailyCard', '本月進度'] },
+        { k: 'people', t: '👥 人員', s: '👥 人員', items: ['諮詢師業績'] },
+        { k: 'ana', t: '💰 業績分析', s: '💰 分析', items: ['各診所', '療程類別業績', '品項銷售', '付款結構', '#reviewIssueCard', 'Google 評論進度'] },
         { k: 'cons', t: '💉 非手術消耗', s: '💉 消耗', items: ['#consumeTeamCard'] },
         { k: 'todo', t: '🧩 待處理', s: '🧩 待處理', items: ['對帳', '業績異動', '#unassignedCard', '#takeoverCard', '#splitPayCard', '#courseSumCard'] },
-        { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] }
+        { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] },
+        { k: 'mkt', t: '📣 行銷新客分析', s: '📣 行銷', items: ['行銷新客分析'] }
       ]
     };
     const PERF_OPEN_DEFAULT = { mine: { cust: true }, team: { today: true, people: true } };
@@ -5824,7 +5827,7 @@
     // 診所目標：每家店每月一個總業績目標（店的燈號、達成率都用它）
     function loadClinicTargets_(month) {
       api().withSuccessHandler(function (r) {
-        const scope = currentScope_();
+        const scope = '';   // 系統管理：看全部診所
         const list = scope ? [scope] : r.clinics;
         document.getElementById('clinicTargetCard').innerHTML = '<div class="section-title">🏥　診所業績目標</div>' +
           '<div class="hint" style="margin-top:0;">只設總業績，不分新舊客。有設定時，店的進度燈號和達成率都用這個目標；沒設定就用人員個人目標加總。</div>' +
@@ -5843,14 +5846,14 @@
       document.querySelectorAll('.ct-in').forEach(function (el) { map[el.dataset.b] = el.value.trim(); });
       const btn = document.getElementById('ctBtn');
       btn.disabled = true;
-      api().withSuccessHandler(function () { btn.disabled = false; showToast('診所目標已儲存'); perfStale = true; loadPerf(); })
+      api().withSuccessHandler(function () { btn.disabled = false; showToast('診所目標已儲存'); perfStale = true; })
         .withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); })
         .saveClinicTargets(document.getElementById('ctMonth').value, map);
     }
 
     function targetCardHtml() {
       const m = localDateStr().slice(0, 7);
-      return '<div class="card visible" id="targetCard"><div class="section-title">🎯　設定業績目標' + (currentScope_() ? '（' + esc(currentScope_()) + '）' : perfUser.group ? '（全集團）' : '（' + esc(perfUser.branch) + '）') + '</div>' +
+      return '<div class="card visible" id="targetCard"><div class="section-title">🎯　設定業績目標' + '（全集團）' + '</div>' +
         '<div class="row-2" style="align-items:end;"><div><label style="margin-top:0;">月份</label>' +
         '<input type="month" id="tgMonth" value="' + m + '" onchange="loadTargets()"></div>' +
         '<div class="hint" style="margin:0 0 6px;">總目標留空＝新客＋舊客</div></div>' +
@@ -5875,10 +5878,10 @@
           // 💉 消耗目標（個人、店）另外讀
           api().withSuccessHandler(function (ct) { drawTargets_(rows, ct && ct.on ? ct : null); })
             .withFailureHandler(function () { drawTargets_(rows, null); })
-            .getConsumeTargets(month, currentScope_());
+            .getConsumeTargets(month, '');
         })
         .withFailureHandler(function (err) { box.innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; })
-        .getTargetsForMonth(month, currentScope_());
+        .getTargetsForMonth(month, '');
     }
     function drawTargets_(rows, ct) {
       const box = document.getElementById('tgTable');
@@ -5957,7 +5960,7 @@
         btn.disabled = false;
         btn.innerHTML = '<span>儲存目標</span>';
         showToast('目標已儲存');
-        loadPerf();
+        perfStale = true; loadTargets();
       };
       api()
         .withSuccessHandler(function () {
