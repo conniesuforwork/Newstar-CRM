@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.8<span id="verNote" style="display:none;">（板橋美容師減重另外拉出）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.8<span id="verNote" style="display:none;">（消耗：Excel 開過的檔案也讀得到第二位接待）</span></div>
   </div>
 
   <script>
@@ -2956,6 +2956,12 @@
                 const r = aoa[i];
                 const g = function (k) { return c[k] >= 0 ? String(r[c[k]] == null ? '' : r[c[k]]).trim() : ''; };
                 const no = g('no'), day = cellDay_(c.day >= 0 ? r[c.day] : '');
+                if (!no && !day) {
+                  // Excel 開過的檔案：同一格的第二位接待會被拆到下一列（單號、日期空白）→ 接回上一筆
+                  const more = g('recv');
+                  if (more && rows.length && !/合計/.test(r.join(''))) rows[rows.length - 1].recv += '\n' + more;
+                  continue;
+                }
                 if (!no || !day) continue;                           // 「合計」列、空白列跳過
                 const num = function (k) { const v = String(g(k)).replace(/[,$\s]/g, ''); return Number(v) || 0; };
                 rows.push({ no: no, tno: g('tno'), consultant: g('consultant'), day: day, cid: g('cid'), cust: g('cust'), item: g('item'), code: g('code'),
