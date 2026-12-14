@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v54.9<span id="verNote" style="display:none;">（美容部消耗：各店分開看）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.0<span id="verNote" style="display:none;">（目標只有管理員能改、主管不列個人目標）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v54.9';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v55.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -5080,8 +5080,11 @@
       let bar = '';
       if (c.target || c.hi) {
         const max = Math.max(c.hi * 1.15, c.target * 1.3, c.month, 1);
-        const mk = function (v, t) { return v ? '<div style="position:absolute; top:-3px; bottom:-3px; width:2px; background:#6B5A4C; left:' + (v / max * 100) + '%;">' +
-          '<span style="position:absolute; top:13px; left:-18px; font-size:10.5px; color:#6B5A4C; white-space:nowrap;">' + t + '</span></div>' : ''; };
+        const close = c.target && c.hi && Math.abs(c.hi - c.target) / max < 0.12;
+        const mk = function (v, t) {
+          const lab = !close ? 'left:50%; transform:translateX(-50%);' : t === '低標' ? 'right:4px;' : 'left:4px;';
+          return v ? '<div style="position:absolute; top:-3px; bottom:-3px; width:2px; background:#6B5A4C; left:' + (v / max * 100) + '%;">' +
+            '<span style="position:absolute; top:13px; ' + lab + ' font-size:10.5px; color:#6B5A4C; white-space:nowrap;">' + t + '</span></div>' : ''; };
         const exp = c.light && c.light.expected && c.status !== 'passLo' && c.status !== 'above'
           ? '<div title="到這天應做到" style="position:absolute; top:-3px; bottom:-3px; width:0; border-left:2px dashed #948577; left:' + (c.light.expected / max * 100) + '%;"></div>' : '';
         bar = '<div style="position:relative; height:8px; border-radius:4px; background:#EAE3DA; margin:8px 0 18px;">' +
@@ -5119,8 +5122,12 @@
         if (zc) h += '<div style="position:relative; height:34px; margin-top:6px;">' +
           '<span style="position:absolute; left:' + tagPos + '%; top:0; transform:translateX(-50%); white-space:nowrap;">' + csZoneTag_(z) + '</span>' +
           '<span style="position:absolute; left:' + pos + '%; bottom:0; transform:translateX(-50%); width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:7px solid ' + zc[1] + ';"></span></div>';
-        const mk = function (v, t) { return v ? '<div style="position:absolute; top:-4px; bottom:-4px; width:2px; background:#6B5A4C; left:' + (v / max * 100) + '%;">' +
-          '<span style="position:absolute; top:17px; left:-22px; font-size:11px; color:#6B5A4C; white-space:nowrap;">' + t + ' ' + wan(v) + '</span></div>' : ''; };
+        // 低標、高標太近時：低標字靠左、高標字靠右，不會疊在一起
+        const close = lo && hi && Math.abs(hi - lo) / max < 0.16;
+        const mk = function (v, t) {
+          const lab = !close ? 'left:50%; transform:translateX(-50%);' : t === '低標' ? 'right:4px;' : 'left:4px;';
+          return v ? '<div style="position:absolute; top:-4px; bottom:-4px; width:2px; background:#6B5A4C; left:' + (v / max * 100) + '%;">' +
+            '<span style="position:absolute; top:17px; ' + lab + ' font-size:11px; color:#6B5A4C; white-space:nowrap;">' + t + ' ' + wan(v) + '</span></div>' : ''; };
         h += '<div style="position:relative; height:10px; border-radius:5px; background:#EAE3DA; margin:' + (zc ? '2px' : '8px') + ' 0 20px;">' +
           '<div style="position:absolute; left:0; top:0; bottom:0; border-radius:5px; width:' + Math.min(p.s / max * 100, 100) + '%; background:' + (CS_ZONE[z] ? CS_ZONE[z][3] : 'var(--secondary)') + ';"></div>' +
           mk(lo, '低標') + mk(hi, '高標') + '</div>';
@@ -5825,7 +5832,8 @@
           list.map(function (b, i) {
             return '<label>' + esc(b) + '</label><input type="number" inputmode="numeric" class="ct-in" data-b="' + esc(b) + '" value="' + (r.targets[b] || '') + '" placeholder="例如 15000000">';
           }).join('') +
-          '<button type="button" class="primary-btn" id="ctBtn" style="margin-top:14px; box-shadow:none;" onclick="saveClinicTargetsUI()"><span>儲存診所目標</span></button>';
+          (perfUser.sysAdmin ? '<button type="button" class="primary-btn" id="ctBtn" style="margin-top:14px; box-shadow:none;" onclick="saveClinicTargetsUI()"><span>儲存診所目標</span></button>' : '');
+        tgLock_(document.getElementById('clinicTargetCard'));
       }).withFailureHandler(function (err) { document.getElementById('clinicTargetCard').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; })
         .getClinicTargets(month);
     }
@@ -5847,7 +5855,14 @@
         '<input type="month" id="tgMonth" value="' + m + '" onchange="loadTargets()"></div>' +
         '<div class="hint" style="margin:0 0 6px;">總目標留空＝新客＋舊客</div></div>' +
         '<div id="tgTable" style="margin-top:12px;"><div class="empty">讀取中...</div></div>' +
-        '<button type="button" class="primary-btn" id="tgBtn" style="margin-top:14px; box-shadow:none;" onclick="saveTargets()"><span>儲存目標</span></button></div>';
+        (perfUser.sysAdmin ? '<button type="button" class="primary-btn" id="tgBtn" style="margin-top:14px; box-shadow:none;" onclick="saveTargets()"><span>儲存目標</span></button>'
+          : '<div class="hint" style="margin-top:10px;">🔒 目標由管理員設定，如需調整請聯絡管理員</div>') + '</div>';
+    }
+    // 不是管理員：目標只能看，不能改（月份還是可以切換）
+    function tgLock_(box) {
+      if (!box || perfUser.sysAdmin) return;
+      box.querySelectorAll('input[type=number]').forEach(function (el) { el.disabled = true; el.style.background = '#F1EDE8'; el.style.color = '#8C8279'; });
+      if (!box.querySelector('.tg-lock-note')) box.querySelector('.section-title').insertAdjacentHTML('afterend', '<div class="hint tg-lock-note" style="margin-top:0;">🔒 目標由管理員設定，主管只能查看</div>');
     }
 
     function loadTargets() {
@@ -5888,8 +5903,10 @@
           return head + '<span class="tg-name" data-n="' + esc(r.name) + '" style="font-weight:700;">' + esc(r.name) + (r.lead ? ' <span class="pay-tag">店長</span>' : '') + '</span>' +
             inp('total', r.total) + inp('newT', r.newT) + inp('oldT', r.oldT) + (ct ? inp('consume', ct.persons[r.name] || '') + inp('consumeHi', (ct.personsHi || {})[r.name] || '') : '') + inp('review', r.review);
         }).join('') + '</div>' +
-        (ct ? '<div class="hint">💉 非手術消耗（不分新舊客）：低於低標會扣錢、低標～高標不加不扣、超過高標有獎金。' + (ct.testing ? '🔒 消耗功能測試中，只有管理員看得到這兩欄。' : '') + '</div>' : '');
+        (ct ? '<div class="hint">💉 非手術消耗（不分新舊客）：低於低標會扣錢、低標～高標不加不扣、超過高標有獎金。' + (ct.testing ? '🔒 消耗功能測試中，只有管理員看得到這兩欄。' : '') + '</div>' : '') +
+        '<div class="hint">主管（店長、部門主管、集團主管）看店的總目標，不列個人目標。</div>';
       tgSums_();
+      tgLock_(document.getElementById('targetCard'));
     }
 
     // 每家店的目標小計（總目標留空＝新客＋舊客）
