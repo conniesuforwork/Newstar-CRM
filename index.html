@@ -4,6 +4,7 @@
   <base target="_top">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #F3EFE9;
@@ -377,9 +378,68 @@
     .tab-btn { white-space: nowrap; }
     .tab-btn .ts { display: none; }
     @media (max-width: 560px) { .tab-btn .tl { display: none; } .tab-btn .ts { display: inline; } }
+  
+    /* ==================== 🎨 新版面（v56）：body.ui2 才套用 ==================== */
+    body.ui2 {
+      --bg: #F8F4EE; --surface: #FFFFFF;
+      --primary: #B8925A; --primary-dark: #6B5440; --primary-light: #F1E6D2;
+      --secondary: #8FA98A; --secondary-light: #E6F0E8;
+      --text: #3A3128; --text-muted: #8C7B68; --border: #EDE4D6;
+      --danger: #B9634F; --danger-light: #F7E2DC;
+      --radius-lg: 16px; --radius-md: 12px;
+      --shadow: 0 2px 10px rgba(58, 49, 40, 0.05);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    body.ui2 .topbar { background: linear-gradient(165deg, #4A3A2B 0%, #6B5440 55%, #8A6E52 100%); border-radius: 0 0 22px 22px; }
+    body.ui2 .topbar h1 { letter-spacing: 2px; }
+    body.ui2 .tab-btn { background: rgba(255,255,255,0.12); color: #F3E9DA; }
+    body.ui2 .tab-btn.active { background: linear-gradient(135deg, #E8D2A2, #C9A56A); color: #3A2C1E; box-shadow: 0 6px 16px rgba(0,0,0,0.18); }
+    body.ui2 .step-dot.active { background: #E8D2A2; }
+    body.ui2 .card { border: 1px solid var(--border); box-shadow: var(--shadow); }
+    body.ui2 .section-title { letter-spacing: 0.5px; }
+    body.ui2 button.primary-btn { background: linear-gradient(135deg, #8A6E52 0%, #5B4634 100%); box-shadow: 0 8px 20px rgba(91, 70, 52, 0.28); }
+    body.ui2 .progress > div { background: linear-gradient(90deg, #E0C48C, #8A6E52); }
+    body.ui2 .hero .big, body.ui2 .amount, body.ui2 .big { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; }
+    body.ui2 .hero { background: linear-gradient(135deg, #5B4634, #8A6E52); color: #F6EEDF; border: none; }
+    body.ui2 .hero .label, body.ui2 .hero .hint, body.ui2 .hero .row-meta { color: rgba(246, 238, 223, 0.85); }
+    body.ui2 .hero .big { color: #FFF8EC; }
+    body.ui2 .hero .progress { background: rgba(255,255,255,0.2); }
+    body.ui2 .hero b { color: #FFF8EC; }
+    body.ui2 .ag-nav { background: var(--bg); }
+    body.ui2 .ag-nav button.on { background: linear-gradient(135deg, #E8D2A2, #C9A56A); border-color: transparent; color: #3A2C1E; }
+    body.ui2 .ag-head { background: linear-gradient(135deg, #F1E6D2, #E9DBC2); color: #5B4634; }
+    body.ui2 .count-pill { background: #F1E6D2; color: #6B5440; }
+
+    /* 電腦版：左側深咖啡選單＋右邊寬版內容 */
+    @media (min-width: 1024px) {
+      body.ui2 { background: var(--bg); }
+      body.ui2 .app-frame { zoom: 1; max-width: none; margin: 0 0 0 260px; padding: 0 0 40px; background: var(--bg); }
+      body.ui2 .app-frame .topbar {
+        position: fixed; left: 0; top: 0; bottom: 0; width: 260px; z-index: 40; border-radius: 0; padding: 26px 16px;
+        display: flex; flex-direction: column; box-shadow: 4px 0 24px rgba(58, 49, 40, 0.18); overflow-y: auto;
+      }
+      body.ui2 .app-frame .topbar p { display: block; font-size: 0; opacity: 0.7; }
+      body.ui2 .app-frame .topbar p::after { content: 'CRM SYSTEM'; font-size: 11px; letter-spacing: 3px; }
+      body.ui2 .topbar .brand { padding: 0 6px 22px; border-bottom: 1px solid rgba(243, 233, 218, 0.18); margin-bottom: 18px; }
+      body.ui2 .topbar .brand svg { width: 44px; height: 44px; padding: 9px; border-radius: 12px; background: linear-gradient(145deg, #E9D3A6, #B8925A); }
+      body.ui2 .topbar .brand svg path { stroke: #4A3A2B; }
+      body.ui2 .tabs { flex-direction: column; gap: 6px; margin-top: 0; }
+      body.ui2 .tab-btn { flex: none; text-align: left; padding: 13px 16px; border-radius: 12px; font-size: 16px; background: transparent; }
+      body.ui2 .tab-btn:hover { background: rgba(255,255,255,0.08); }
+      body.ui2 .tab-btn.active { background: linear-gradient(135deg, #E8D2A2, #C9A56A); }
+      body.ui2 .tab-btn .tl { display: inline !important; }
+      body.ui2 .tab-btn .ts { display: none !important; }
+      body.ui2 .steps { margin-top: 18px; padding: 0 8px; }
+      body.ui2 .content { max-width: 1180px; margin: 0 auto; padding: 28px 32px 8px; font-size: 16px; }
+      body.ui2 .ag-nav { top: 0; padding: 12px 0; }
+    }
+    @media (max-width: 1023px) {
+      body.ui2 .topbar { padding-bottom: 16px; }
+    }
   </style>
 </head>
 <body class="logged-out">
+  <script>try { if (localStorage.getItem("crmUi2") === "1") document.body.classList.add("ui2"); } catch (e) {}</script>
   <div class="app-frame">
 
     <div class="topbar">
@@ -865,7 +925,8 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.1<span id="verNote" style="display:none;">（新客來源表：讀右邊的課程轉讓區塊）</span></div>
+    <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v56.0<span id="verNote" style="display:none;">（新版面第一階段：管理員先看）</span></div>
   </div>
 
   <script>
@@ -885,7 +946,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v55.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v56.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -1173,6 +1234,28 @@
       if (tab === 'knife') loadKnife_();
     }
 
+    // ---------- 🎨 新版面：開放日期前只有管理員看得到（管理員可以切回舊版看同仁的畫面） ----------
+    function applyUi_() {
+      const u = perfUser;
+      if (!u) return;
+      let old = false;
+      try { old = localStorage.getItem('crmOldUi') === '1'; } catch (e) {}
+      const open = u.uiOpen || '2027-01-01';
+      const on = u.sysAdmin ? !old : localDateStr() >= open;
+      document.body.classList.toggle('ui2', on);
+      try { localStorage.setItem('crmUi2', on ? '1' : ''); } catch (e) {}
+      const b = document.getElementById('uiToggle');
+      if (b) {
+        b.style.display = u.sysAdmin ? 'inline' : 'none';
+        b.textContent = on ? '👁 用舊版看看（同仁 ' + open.replace(/-/g, '/') + ' 前看到的樣子）' : '✨ 回到新版面';
+      }
+    }
+    function toggleUi_() {
+      let old = false;
+      try { old = localStorage.getItem('crmOldUi') === '1'; localStorage.setItem('crmOldUi', old ? '' : '1'); } catch (e) {}
+      applyUi_();
+    }
+
     function myName_() { return perfUser ? perfUser.name : ''; }
 
     // 網頁一打開就用 Workspace 帳號辨識身分
@@ -1182,6 +1265,7 @@
       api()
         .withSuccessHandler(function (u) {
           perfUser = u;
+          applyUi_();
           const vn = document.getElementById('verNote'); if (vn) vn.style.display = u.sysAdmin ? 'inline' : 'none';   // 版本說明只給管理員看
           const tw = document.getElementById('newTestWrap');
           if (tw) tw.style.display = u.sysAdmin ? 'block' : 'none';          // 測試顧客選項：只有管理員
@@ -2272,6 +2356,10 @@
         '<div><label>選擇檔案</label><input type="file" id="csFile" accept=".xlsx,.xls" style="font-size:15px;" onchange="readConsumeFile(this)"></div></div>' +
         '<div id="csPreview"></div></div>';
       html += '<div class="card visible"><div class="section-title">💉　消耗設定</div><div id="csSetBox"><div class="empty">讀取中...</div></div></div>';
+      html += '<div class="card visible"><div class="section-title">🎨　新版面開放日期</div>' +
+        '<div class="hint" style="margin-top:0;">這天以前只有管理員看到新版面（左側選單、咖啡金色調）；這天起所有人一起換。管理員可以在頁面最下面按「👁 用舊版看看」切換。</div>' +
+        '<label>開放日期</label><input type="date" id="uiOpenDate" value="' + esc(d.uiOpen || '2027-01-01') + '">' +
+        '<button type="button" class="add-item-btn" id="uiOpenBtn" onclick="saveUiOpen_()">儲存開放日期</button></div>';
       // 🎯 目標設定（只有管理員能改，所以放在系統管理）
       html += '<div class="card visible" id="clinicTargetCard"><div class="section-title">🏥　診所業績目標</div><div class="empty">載入中...</div></div>';
       html += targetCardHtml();
@@ -2340,7 +2428,7 @@
       { k: 'imp', t: '📥 匯入報表（常用）', s: '📥 匯入', items: [] },
       { k: 'todo', t: '✅ 待處理／核對', s: '✅ 待處理', items: ['拆帳待處理', '課程剩餘量差異', '疑似重複', '修正消費紀錄', '補建顧客資料', '舊評論對應顧客'] },
       { k: 'tgt', t: '🎯 目標設定', s: '🎯 目標', items: ['診所業績目標', '設定業績目標'] },
-      { k: 'set', t: '⚙️ 設定', s: '⚙️ 設定', items: ['人員管理', '診所設定', '公休與國定假日', '部門設定', '療程細項', '療程大類', '關懷提醒設定', '非個人業績名稱', '測試顧客', '手術紀錄顯示設定', '消耗設定', 'RFM'] },
+      { k: 'set', t: '⚙️ 設定', s: '⚙️ 設定', items: ['人員管理', '診所設定', '公休與國定假日', '部門設定', '療程細項', '療程大類', '關懷提醒設定', '非個人業績名稱', '測試顧客', '手術紀錄顯示設定', '消耗設定', '新版面', 'RFM'] },
       { k: 'sys', t: '📊 系統狀況', s: '📊 系統', items: ['人員上線狀況', '試算表容量', '年度封存', '操作紀錄'] },
       { k: 'rare', t: '🗂️ 不常用的匯入', s: '🗂️ 不常用', items: [], rare: true }
     ];
@@ -3070,6 +3158,14 @@
         '<div class="hint">' + (r.testing ? '🔒 目前測試中：只有管理員看得到消耗畫面。匯入、設定消耗目標都可以先做。' : '✅ 已開放：主管和人員都看得到。') + '</div>' +
         '<button type="button" class="add-item-btn" id="csSetBtn" onclick="saveConsumeSettings_()">儲存消耗設定</button>';
     }
+    function saveUiOpen_() {
+      const btn = document.getElementById('uiOpenBtn');
+      btn.disabled = true;
+      api().withSuccessHandler(function (d) { btn.disabled = false; if (perfUser) perfUser.uiOpen = d; applyUi_(); showToast('✅ 新版面開放日期：' + d.replace(/-/g, '/')); })
+        .withFailureHandler(function (err) { btn.disabled = false; showToast(err.message); })
+        .saveUiOpen(document.getElementById('uiOpenDate').value);
+    }
+
     function saveConsumeSettings_() {
       const btn = document.getElementById('csSetBtn');
       btn.disabled = true;
