@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.1<span id="verNote" style="display:none;">（新客來源表：課程轉讓不算新客）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.1<span id="verNote" style="display:none;">（新客來源表：讀右邊的課程轉讓區塊）</span></div>
   </div>
 
   <script>
@@ -4114,26 +4114,47 @@
                 if (line.indexOf('是否成交') !== -1 && line.indexOf('客戶姓名') !== -1) { hi = i; break; }
               }
               if (hi < 0) return;
-              const colsOf = function (h) {
-                return { date: h.indexOf('日期'), chart: h.indexOf('病例編號'), name: h.indexOf('客戶姓名'), bday: h.indexOf('生日'), phone: h.indexOf('電話'),
-                  staff: h.indexOf('服務人員'), source: h.indexOf('來源'), item: h.indexOf('諮詢項目'), deal: h.indexOf('是否成交'),
-                  channel: h.indexOf('預約管道'), cs: h.indexOf('客服人員') };
+              // 欄位對應：只在 [from, to) 這段欄位裡找（同一頁右邊還有「其他來源」「課程轉讓」等區塊）
+              const colsOf = function (h, from, to) {
+                const f = function (k) { for (let j = from; j < Math.min(to, h.length); j++) if (h[j] === k) return j; return -1; };
+                return { date: f('日期'), chart: f('病例編號'), name: f('客戶姓名'), bday: f('生日'), phone: f('電話'),
+                  staff: f('服務人員'), source: f('來源'), item: f('諮詢項目'), deal: f('是否成交'),
+                  channel: f('預約管道'), cs: f('客服人員') };
               };
-              let c = colsOf(aoa[hi].map(norm));
-              let transfer = false;                           // 🔁 讀到「課程轉讓」區塊之後的人＝轉讓（不算新客）
+              const head = aoa[hi].map(norm);
+              const mainEnd = head.indexOf('是否成交') + 1;
               const rows = [];
-              for (let i = hi + 1; i < aoa.length; i++) {
-                const r = aoa[i];
-                const line = r.map(norm);
-                if (line.join('').indexOf('課程轉讓') !== -1) { transfer = true; continue; }
-                if (line.indexOf('客戶姓名') !== -1) { c = colsOf(line); continue; }     // 區塊自己的欄位標題列
+              const readRow = function (r, c, deal) {
                 const g = function (k) { return c[k] >= 0 ? String(r[c[k]] == null ? '' : r[c[k]]).trim() : ''; };
-                if (!g('name')) continue;
+                if (!g('name') || g('name') === '客戶姓名') return false;
                 let ph = g('phone').replace(/\D/g, '');
                 if (/^9\d{8}$/.test(ph)) ph = '0' + ph;                       // Excel 吃掉開頭的 0
                 const bd = c.bday >= 0 && typeof r[c.bday] === 'number' ? cellDay_(r[c.bday]) : g('bday');
                 rows.push({ date: cellDay_(c.date >= 0 ? r[c.date] : ''), chart: g('chart'), name: g('name'), birthday: bd, phone: ph,
-                  staffRaw: g('staff'), source: g('source'), item: g('item'), deal: transfer ? '轉讓' : g('deal'), channel: g('channel'), cs: g('cs') });
+                  staffRaw: g('staff'), source: g('source'), item: g('item'), deal: deal === undefined ? g('deal') : deal, channel: g('channel'), cs: g('cs') });
+                return true;
+              };
+              // 主要區塊（左邊）
+              const c = colsOf(head, 0, mainEnd);
+              for (let i = hi + 1; i < aoa.length; i++) readRow(aoa[i], c);
+              // 🔁「課程轉讓」區塊（通常在右邊，也可能在下面）：裡面的人＝轉讓，不算新客
+              for (let ti = 0; ti < aoa.length; ti++) {
+                for (let tj = 0; tj < aoa[ti].length; tj++) {
+                  if (norm(aoa[ti][tj]).indexOf('課程轉讓') === -1) continue;
+                  let hr = -1, from = Math.max(tj - 3, 0);
+                  for (let k = ti + 1; k <= Math.min(ti + 3, aoa.length - 1); k++) {
+                    const ln = aoa[k].map(norm);
+                    if (ln.slice(from, from + 20).indexOf('客戶姓名') !== -1) { hr = k; break; }
+                  }
+                  if (hr < 0) continue;
+                  const hl = aoa[hr].map(norm);
+                  const st = hl.indexOf('序號', from) >= 0 && hl.indexOf('序號', from) < from + 6 ? hl.indexOf('序號', from) : from;
+                  const tc = colsOf(hl, st, st + 16);
+                  let blank = 0;
+                  for (let i = hr + 1; i < aoa.length && blank < 8; i++) {
+                    if (readRow(aoa[i], tc, '轉讓')) blank = 0; else blank++;
+                  }
+                }
               }
               if (rows.length) nsMonths.push({ tab: tab, month: month, rows: rows,
                 deals: rows.filter(function (x) { return /成交/.test(x.deal) && !/未成交/.test(x.deal); }).length,
