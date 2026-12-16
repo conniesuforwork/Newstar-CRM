@@ -865,7 +865,7 @@
       <button class="link-btn" onclick="showPw_(false)">修改密碼</button>　
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.0<span id="verNote" style="display:none;">（目標表分諮詢師／美容師）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v55.1<span id="verNote" style="display:none;">（新客來源表：課程轉讓不算新客）</span></div>
   </div>
 
   <script>
@@ -885,7 +885,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v55.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v55.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -4114,22 +4114,30 @@
                 if (line.indexOf('是否成交') !== -1 && line.indexOf('客戶姓名') !== -1) { hi = i; break; }
               }
               if (hi < 0) return;
-              const h = aoa[hi].map(norm);
-              const c = { date: h.indexOf('日期'), chart: h.indexOf('病例編號'), name: h.indexOf('客戶姓名'), bday: h.indexOf('生日'), phone: h.indexOf('電話'),
-                staff: h.indexOf('服務人員'), source: h.indexOf('來源'), item: h.indexOf('諮詢項目'), deal: h.indexOf('是否成交'),
-                channel: h.indexOf('預約管道'), cs: h.indexOf('客服人員') };
+              const colsOf = function (h) {
+                return { date: h.indexOf('日期'), chart: h.indexOf('病例編號'), name: h.indexOf('客戶姓名'), bday: h.indexOf('生日'), phone: h.indexOf('電話'),
+                  staff: h.indexOf('服務人員'), source: h.indexOf('來源'), item: h.indexOf('諮詢項目'), deal: h.indexOf('是否成交'),
+                  channel: h.indexOf('預約管道'), cs: h.indexOf('客服人員') };
+              };
+              let c = colsOf(aoa[hi].map(norm));
+              let transfer = false;                           // 🔁 讀到「課程轉讓」區塊之後的人＝轉讓（不算新客）
               const rows = [];
               for (let i = hi + 1; i < aoa.length; i++) {
                 const r = aoa[i];
+                const line = r.map(norm);
+                if (line.join('').indexOf('課程轉讓') !== -1) { transfer = true; continue; }
+                if (line.indexOf('客戶姓名') !== -1) { c = colsOf(line); continue; }     // 區塊自己的欄位標題列
                 const g = function (k) { return c[k] >= 0 ? String(r[c[k]] == null ? '' : r[c[k]]).trim() : ''; };
                 if (!g('name')) continue;
                 let ph = g('phone').replace(/\D/g, '');
                 if (/^9\d{8}$/.test(ph)) ph = '0' + ph;                       // Excel 吃掉開頭的 0
                 const bd = c.bday >= 0 && typeof r[c.bday] === 'number' ? cellDay_(r[c.bday]) : g('bday');
                 rows.push({ date: cellDay_(c.date >= 0 ? r[c.date] : ''), chart: g('chart'), name: g('name'), birthday: bd, phone: ph,
-                  staffRaw: g('staff'), source: g('source'), item: g('item'), deal: g('deal'), channel: g('channel'), cs: g('cs') });
+                  staffRaw: g('staff'), source: g('source'), item: g('item'), deal: transfer ? '轉讓' : g('deal'), channel: g('channel'), cs: g('cs') });
               }
-              if (rows.length) nsMonths.push({ tab: tab, month: month, rows: rows, deals: rows.filter(function (x) { return /成交/.test(x.deal) && !/未成交/.test(x.deal); }).length });
+              if (rows.length) nsMonths.push({ tab: tab, month: month, rows: rows,
+                deals: rows.filter(function (x) { return /成交/.test(x.deal) && !/未成交/.test(x.deal); }).length,
+                transfer: rows.filter(function (x) { return x.deal === '轉讓'; }).length });
             });
             nsFileName = file.name;
             if (!nsMonths.length) { box.innerHTML = '<div class="empty">沒有讀到資料。請確認分頁名稱像「115年10月」，而且有「客戶姓名」「是否成交」欄。</div>'; return; }
@@ -4139,7 +4147,7 @@
               nsMonths.map(function (m, i) {
                 return '<label style="display:flex; gap:8px; align-items:center; font-weight:400; color:var(--text); margin-top:6px;">' +
                   '<input type="checkbox" id="nsPick' + i + '" style="width:18px; height:18px;" onchange="nsRange_()"' + (m.month === latest ? ' checked' : '') + '>' +
-                  esc(m.tab) + '　' + m.rows.length + ' 位諮詢、成交 ' + m.deals + ' 筆</label>';
+                  esc(m.tab) + '　' + (m.rows.length - (m.transfer || 0)) + ' 位諮詢、成交 ' + m.deals + ' 筆' + (m.transfer ? '、🔁 課程轉讓 ' + m.transfer + ' 位（不算新客）' : '') + '</label>';
               }).join('') +
               '<div id="nsRange"></div>' +
               '<button type="button" class="primary-btn" id="nsBtn1" style="margin-top:12px; box-shadow:none;" onclick="runNewSrc_(true)"><span>預覽</span></button><div id="nsResult"></div></div>';
@@ -4177,6 +4185,7 @@
             };
             return '<b>' + esc(m.month) + '：有消費新客 ' + (m.deals + (m.auto || 0)) + ' 位</b>（來源表成交 ' + m.deals + ' 位' +
               (m.auto ? '＋自動改成成交 ' + m.auto + ' 位' : '') + '；到診 ' + m.rows + ' 位）' +
+              (m.transfer ? '<div class="row-meta">🔁 課程轉讓 ' + m.transfer + ' 位：不算新客數、不算到診，也不會自動改成成交</div>' : '') +
               li('✅ 已自動改成成交（來源表標未成交，但同月櫃台有新客訂金／一次付清）', ck.notDeal) +
               li('⚠️ 待確認：來源表找不到這位，但櫃台有新客訂金／一次付清（可能是之前的新客，或來源表漏記）', ck.missing, true) +
               li('ℹ️ 之前月份已算過新客，這個月不重複算', ck.earlier) +
