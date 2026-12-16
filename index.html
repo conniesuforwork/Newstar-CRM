@@ -436,6 +436,94 @@
     @media (max-width: 1023px) {
       body.ui2 .topbar { padding-bottom: 16px; }
     }
+
+    /* ==================== 🎨 新版面第二階段（v57）：配色微調＋新元件，一樣只有 body.ui2 才看得到 ==================== */
+    .ui2-only { display: none !important; }
+    body.ui2 .ui2-only { display: block !important; }
+    body.ui2 .ui1-only { display: none !important; }
+    .side-sub { display: none; }
+    .st-table { display: none; }
+    body.ui2 { --bg: #FBF8F2; --border: #F0E9DD; --shadow: 0 1px 2px rgba(60, 45, 25, 0.04); }
+    body.ui2 .topbar { background: radial-gradient(120% 60% at 20% 0%, rgba(255, 236, 200, 0.14), transparent 60%), linear-gradient(170deg, #2E271D 0%, #4A3C2A 40%, #6E5A3E 75%, #8C7550 100%); }
+    body.ui2 .tab-btn.active, body.ui2 .ag-nav button.on { background: linear-gradient(135deg, #E6CB93 0%, #CDAA6A 55%, #B48F52 100%); color: #33281B; border-color: transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(0, 0, 0, 0.22); }
+    body.ui2 .progress { background: #F0E9DE; }
+    body.ui2 .progress > div { background: linear-gradient(90deg, #2C6E6A, #4E8F86); }
+    body.ui2 .hero { background: radial-gradient(120% 90% at 10% 0%, rgba(255, 236, 200, 0.16), transparent 60%), linear-gradient(135deg, #3B3124 0%, #5E4C35 55%, #8C7550 100%); }
+    body.ui2 .hero .progress { background: rgba(255, 255, 255, 0.18); }
+    body.ui2 .hero .progress > div { background: linear-gradient(90deg, #E6CB93, #CDAA6A); }
+    body.ui2 .ag-head { background: #F4EDE1; color: #6E5D49; }
+    body.ui2 .chart .bar { background: #EEE6D9; }
+    body.ui2 .chart .bar.has { background: linear-gradient(180deg, #4E8F86, #2C6E6A); }
+    body.ui2 .chart .bar.today { background: linear-gradient(180deg, #E6CB93, #B48F52); }
+    body.ui2 .hbar-row .hb-track { background: #F0E9DE; }
+    body.ui2 .hbar-row .hb-track div { background: linear-gradient(90deg, #2C6E6A, #4E8F86); }
+    @media (max-width: 1023px) {
+      body.ui2 .ag-nav { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+      body.ui2 .ag-nav::-webkit-scrollbar { display: none; }
+      body.ui2 .ag-nav button { flex: none; padding: 9px 14px; }
+    }
+    .num { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; }
+    /* 數字卡 */
+    body.ui2 .hm.ui2-only { display: grid !important; }
+    body.ui2 .hero .pace-box b, body.ui2 .hero .pace-box span { color: inherit; }
+    body.ui2 .hero .up { color: #BFE3C9; } body.ui2 .hero .down { color: #F6C2B4; }
+    body.ui2 .k4.ui2-only, body.ui2 .trio.ui2-only { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    body.ui2 .trio.ui2-only { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kt { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
+    .kt .kl { font-size: 13px; color: var(--text-muted); font-weight: 700; }
+    .kt .kv { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 25px; font-weight: 700; color: #3A3128; margin: 4px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kt .ks { font-size: 12.5px; color: var(--text-muted); line-height: 1.55; }
+    .trio .kt { padding: 12px; }
+    .trio .kt .kv { font-size: 18px; letter-spacing: -0.3px; }
+    .trio .kt .kl { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pbar { position: relative; height: 6px; border-radius: 3px; background: #F0E9DE; margin: 8px 0 4px; }
+    .pbar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #2C6E6A, #4E8F86); }
+    .pbar > b { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #B0732E; border-radius: 1px; }
+    .hero .pbar { height: 8px; background: rgba(255, 255, 255, 0.18); margin: 10px 0 6px; }
+    .hero .pbar > i { background: linear-gradient(90deg, #E6CB93, #CDAA6A); }
+    .hero .pbar > b { background: #FFF8EC; }
+    .hm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; }
+    .hm > div { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 236, 200, 0.16); border-radius: 12px; padding: 9px 12px; }
+    .hm .l { font-size: 12.5px; color: rgba(246, 238, 223, 0.8); }
+    .hm .v { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 19px; font-weight: 700; color: #FFF8EC; white-space: nowrap; }
+    .mk-note { font-size: 12px; color: var(--text-muted); }
+    .mk-note i { display: inline-block; width: 2px; height: 11px; background: #B0732E; vertical-align: -1px; margin-right: 4px; }
+    .hero .mk-note { color: rgba(246, 238, 223, 0.8); }
+    .hero .mk-note i { background: #FFF8EC; }
+    /* 各店進度＋折線 */
+    .tp-row { padding: 10px 0; border-bottom: 1px solid #F3ECE1; }
+    .tp-row:last-of-type { border-bottom: none; }
+    .tp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .tr-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); margin: 12px 0 4px; }
+    .tr-legend i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 5px; }
+    .tr-legend i.dash { background: repeating-linear-gradient(90deg, #B0732E 0 5px, transparent 5px 9px); }
+    /* 表格（電腦版） */
+    .st-table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 10px; }
+    .st-table th { background: #F4EDE1; color: #6E5D49; font-weight: 600; font-size: 12.5px; text-align: right; padding: 9px 10px; border-bottom: 1px solid #EADFCD; white-space: nowrap; }
+    .st-table td { padding: 10px; border-bottom: 1px solid #F3ECE1; text-align: right; vertical-align: middle; }
+    .st-table th.l, .st-table td.l { text-align: left; }
+    .st-table th:first-child { border-radius: 10px 0 0 0; } .st-table th:last-child { border-radius: 0 10px 0 0; }
+    .st-table tr.click { cursor: pointer; }
+    .st-table tr.click:hover td { background: #FBF6EC; }
+    .st-table tr.lag-red td { background: #FCF1EE; } .st-table tr.lag-yellow td { background: #FFF9EA; }
+    .st-table .lt { font-size: 12px; padding: 2px 8px; margin: 1px 2px 1px 0; }
+    @media (min-width: 1024px) {
+      body.ui2 .st-table { display: table; }
+      body.ui2 .m-cards { display: none; }
+      body.ui2 .k4.ui2-only { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+      body.ui2 .trio.ui2-only { gap: 14px; }
+      body.ui2 .trio .kt { padding: 14px 16px; } body.ui2 .trio .kt .kv { font-size: 25px; }
+      body.ui2 .hm { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      /* 子選單搬到左側（在目前分頁下面） */
+      body.ui2 #perfBody > .ag-nav, body.ui2 #adminBody > .ag-nav { display: none; }
+      body.ui2 .side-sub { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 8px 18px; padding-left: 10px; border-left: 1px solid rgba(243, 233, 218, 0.22); }
+      body.ui2 .side-sub button { background: transparent; border: none; color: #E9DCC6; text-align: left; padding: 8px 10px; border-radius: 9px; font-size: 14.5px; cursor: pointer;
+        display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: inherit; }
+      body.ui2 .side-sub button:hover { background: rgba(255, 255, 255, 0.08); }
+      body.ui2 .side-sub button.on { color: #F6D9A0; font-weight: 800; background: rgba(230, 203, 147, 0.12); }
+      body.ui2 .side-sub .sb { background: #C0634B; color: #fff; border-radius: 999px; font-size: 11px; line-height: 1; padding: 3px 6px; font-weight: 800; }
+    }
   </style>
 </head>
 <body class="logged-out">
@@ -926,7 +1014,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v56.0<span id="verNote" style="display:none;">（新版面第一階段：管理員先看）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v57.0<span id="verNote" style="display:none;">（新版面第二階段：配色＋側邊子選單＋數字卡＋表格＋折線圖，管理員先看）</span></div>
   </div>
 
   <script>
@@ -946,7 +1034,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v56.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v57.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -1232,6 +1320,7 @@
       if (tab === 'perf' && perfUser && perfStale) loadPerf();
       if (tab === 'admin') loadAdmin();
       if (tab === 'knife') loadKnife_();
+      sideSync_();
     }
 
     // ---------- 🎨 新版面：開放日期前只有管理員看得到（管理員可以切回舊版看同仁的畫面） ----------
@@ -1249,6 +1338,7 @@
         b.style.display = u.sysAdmin ? 'inline' : 'none';
         b.textContent = on ? '👁 用舊版看看（同仁 ' + open.replace(/-/g, '/') + ' 前看到的樣子）' : '✨ 回到新版面';
       }
+      sideSync_();
     }
     function toggleUi_() {
       let old = false;
@@ -2513,6 +2603,7 @@
     function agSave_() { try { localStorage.setItem('crmAdminOpen', JSON.stringify(adminOpen)); } catch (e) {} }
     function agNav_() {
       document.querySelectorAll('.ag-nav button').forEach(function (b) { b.classList.toggle('on', !!adminOpen[b.dataset.k]); });
+      sideSync_();
     }
     // force：只打開不收合
     function agOpen_(k, force) {
@@ -4942,6 +5033,147 @@
 
     // ---------- 主管：全店總覽 ----------
     let teamData = null, teamSortLag = false;     // 主管畫面：可改依落後程度排序
+    // ---------- 🎨 新版面第二階段：共用小工具（畫面只有 body.ui2 看得到，舊版完全不受影響） ----------
+    function wan_(v) {
+      v = Math.round(Number(v) || 0);
+      return Math.abs(v) >= 10000 ? (Math.round(v / 1000) / 10) + '萬' : v.toLocaleString('en-US');
+    }
+    // 進度條：pct＝實際％；exp＝今天應達到的％（畫一條直線）
+    function pbar_(pct, exp) {
+      return '<div class="pbar"><i style="width:' + Math.max(0, Math.min(pct || 0, 100)) + '%"></i>' +
+        (exp > 0 ? '<b style="left:' + Math.min(exp, 100) + '%" title="今天應達到的進度"></b>' : '') + '</div>';
+    }
+    function kTile_(label, val, sub, id) {
+      return '<div class="kt"' + (id ? ' id="' + id + '"' : '') + '><div class="kl">' + label + '</div><div class="kv">' + val + '</div><div class="ks">' + (sub || '') + '</div></div>';
+    }
+    // 燈號的精簡版（表格用）：圖示＋名稱，點一下看說明
+    function ltMini_(l, label) {
+      if (!l || !l.level) return '';
+      return ltBadge_(l, label).replace(/>([^<]*)<\/span>$/, '>' + LT_ICON[l.level] + ' ' + label + '</span>');
+    }
+    function csZoneMini_(z) {
+      const t = { below: ['🔴 低於低標', '#F6DDD7', '#A8442F'], safe: ['🟢 安全', '#E3ECDD', '#4C6142'], above: ['🏆 超過高標', '#FFF1CC', '#8A6A2F'] }[z];
+      return t ? '<span style="display:inline-block; font-size:12px; font-weight:800; border-radius:999px; padding:2px 8px; background:' + t[1] + '; color:' + t[2] + ';">' + t[0] + '</span>' : '';
+    }
+    function expPct_(l, target) { return l && !l.final && target ? l.expected / target * 100 : null; }
+    // 主管：上方 4 張數字卡
+    function teamTilesHtml_(d) {
+      const s = d.store, t = s.target, tr = d.trend;
+      const pct = pctOf_(s.s, t.total);
+      const exp = d.isCurrent && tr && tr.ratio && tr.upTo ? tr.ratio[tr.upTo - 1] * 100 : null;
+      const growth = d.growthPct === null ? '' : (d.growthPct >= 0 ? '<span class="up">▲ ' + d.growthPct + '%</span>' : '<span class="down">▼ ' + Math.abs(d.growthPct) + '%</span>') + ' 比上月同期';
+      const t1 = (t.total ? pbar_(pct, exp) + '目標 ' + wan_(t.total) + '・達成 <b>' + pct + '%</b>' : '尚未設定本月目標') + (growth ? '<br>' + growth : '');
+      const left = t.total - s.s;
+      const t2 = d.isCurrent
+        ? (t.total && left > 0 && d.daysLeft ? '還差 ' + wan_(left) + '，剩 ' + d.daysLeft + ' 個工作天<br>平均每天要做 <b>' + wan_(left / d.daysLeft) + '</b>' : '上月全月 ' + wan_(d.prevSales))
+        : '查看的是過去月份';
+      const t3 = perfUser.consumeOn
+        ? kTile_('非手術消耗', '…', '載入中', 'k4Cons')
+        : kTile_('成交筆數', s.c + ' 筆', '平均客單 ' + wan_(s.c ? s.s / s.c : 0));
+      const nv = d.newVisits !== undefined ? d.newVisits : null;
+      const t4 = '新客業績 ' + wan_(s.ns) + (nv ? '<br>成交率 <b>' + Math.round(s.nc / nv * 100) + '%</b>' : '');
+      let warn = '';
+      if (d.noTargetCount) warn += '⚠️ ' + d.noTargetCount + ' 位人員還沒設個人目標，達成率可能偏高。';
+      if (d.otherSales) warn += '其中非個人業績（員購、行銷配合、未建檔人員）' + money(d.otherSales) + '，不列入個人排名。';
+      return '<div class="k4 ui2-only">' +
+        kTile_(esc(d.monthLabel.replace(/^\d+ 年 /, '')) + '累計營收', money(s.s), t1) +
+        kTile_('當日營收', d.isCurrent ? money(d.today) : '—', t2) + t3 +
+        kTile_('新客　到診／成交', (nv !== null ? nv : '—') + ' <span style="font-size:17px; color:var(--text-muted);">/ ' + s.nc + ' 位</span>', t4) + '</div>' +
+        (warn ? '<div class="hint ui2-only" style="margin:-6px 0 12px;">' + warn + '</div>' : '') +
+        (t.total && exp ? '<div class="mk-note ui2-only" style="margin:-6px 0 12px;"><i></i>進度條上的直線＝今天應該要到的進度（依公休規則）</div>' : '');
+    }
+    // 各店進度＋累計折線
+    function trendCardHtml_(d) {
+      const row = function (name, sv, target, l) {
+        const pct = pctOf_(sv, target);
+        return '<div class="tp-row"><div class="tp-top"><b>' + esc(name) + '</b><span><span class="num">' + money(sv) + '</span>' +
+          (target ? '<span class="row-meta">　/ ' + wan_(target) + '・<b>' + pct + '%</b></span>' : '<span class="row-meta">　未設目標</span>') + '</span></div>' +
+          (target ? pbar_(pct, expPct_(l, target)) : '') + (l && l.level ? '<div style="margin-top:4px;">' + ltBadge_(l, '總業績') + '</div>' : '') + '</div>';
+      };
+      let rows = '';
+      if (d.branches.length) d.branches.forEach(function (b) { rows += row(b.name, b.s, b.target.total, b.lights && b.lights.total); });
+      else rows = row(d.scopeLabel, d.store.s, d.store.target.total, d.storeLights && d.storeLights.total);
+      return '<div class="card visible ui2-only" id="trendCard"><div class="section-title">📈　' + (d.branches.length ? '各店進度' : '本月進度') + '</div>' + rows +
+        trendSvg_(d) + '</div>';
+    }
+    function trendSvg_(d) {
+      const tr = d.trend;
+      if (!tr || !tr.daily || !tr.daily.length) return '';
+      const n = tr.daily.length, up = Math.max(1, Math.min(tr.upTo || n, n));
+      const cum = [];
+      let c = 0;
+      for (let i = 0; i < up; i++) { c += tr.daily[i]; cum.push(c); }
+      const exp = tr.target ? tr.ratio.map(function (r) { return r * tr.target; }) : [];
+      // 刻度取整數（例如 0、500萬、1000萬…）
+      const raw = Math.max.apply(null, cum.concat(exp).concat([1])) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const step = [1, 2, 2.5, 5, 10].filter(function (k) { return k * mag >= raw; })[0] * mag, max = step * 4;
+      // 依螢幕寬度決定畫布大小，字才不會被縮得太小或放太大
+      const vw = window.innerWidth || 1024;
+      const W = Math.round(Math.max(300, Math.min(1080, vw >= 1024 ? vw - 260 - 120 : vw - 70))), H = W >= 700 ? 250 : 200, L = 52, R = 14, T = 12, B = 26;
+      const x = function (i) { return L + (n > 1 ? i / (n - 1) : 0) * (W - L - R); };
+      const yv = function (v) { return T + (1 - Math.max(v, 0) / max) * (H - T - B); };
+      const pts = function (a) { return a.map(function (v, i) { return x(i).toFixed(1) + ',' + yv(v).toFixed(1); }).join(' '); };
+      let g = '';
+      for (let k = 0; k <= 4; k++) {
+        const v = max * k / 4, yy = yv(v).toFixed(1);
+        g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#EFE7DA"/>' +
+          '<text x="' + (L - 6) + '" y="' + (Number(yy) + 4) + '" text-anchor="end" font-size="11" fill="#8C7B68">' + wan_(v) + '</text>';
+      }
+      const mo = Number(d.monthKey.slice(5, 7));
+      [0, Math.floor((n - 1) / 2), n - 1].forEach(function (i) {
+        g += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="#8C7B68">' + mo + '/' + (i + 1) + '</text>';
+      });
+      const last = cum.length - 1;
+      const area = last > 0 ? '<polygon fill="rgba(44,110,106,0.10)" points="' + x(0).toFixed(1) + ',' + yv(0).toFixed(1) + ' ' + pts(cum) + ' ' + x(last).toFixed(1) + ',' + yv(0).toFixed(1) + '"/>' : '';
+      const gap = exp.length ? cum[last] - exp[last] : 0;
+      return '<div class="tr-legend"><span><i style="background:#215F5B;"></i>實際累計（' + esc(d.scopeLabel) + '）</span>' +
+        (exp.length ? '<span><i class="dash"></i>應達進度（目標 ' + wan_(tr.target) + '）</span>' : '<span>還沒設目標，只畫實際累計</span>') + '</div>' +
+        '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;" role="img" aria-label="本月累計業績折線圖">' + g + area +
+        (exp.length ? '<polyline fill="none" stroke="#B0732E" stroke-width="2" stroke-dasharray="6 5" points="' + pts(exp) + '"/>' : '') +
+        '<polyline fill="none" stroke="#215F5B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="' + pts(cum) + '"/>' +
+        '<circle cx="' + x(last).toFixed(1) + '" cy="' + yv(cum[last]).toFixed(1) + '" r="4" fill="#215F5B"/></svg>' +
+        (exp.length ? '<div class="hint" style="margin-top:4px;">到 ' + mo + '/' + up + '：實際 ' + money(cum[last]) + '，應達 ' + money(exp[last]) + '，' +
+          (gap >= 0 ? '<span class="up">超前 ' + money(gap) + '</span>' : '<span class="down">落後 ' + money(-gap) + '</span>') + '</div>' : '');
+    }
+    // 諮詢師業績：電腦版表格（手機版照舊用卡片）
+    function staffTableHtml_(list, d) {
+      return '<table class="st-table"><thead><tr><th class="l">人員</th><th>總業績</th><th style="min-width:150px;">達成</th><th>新客</th><th>舊客</th>' +
+        (perfUser.consumeOn ? '<th>消耗</th>' : '') + '<th>評論</th><th class="l">燈號</th></tr></thead><tbody>' +
+        (list.length ? list.map(function (p, i) {
+          const tg = p.target, pct = pctOf_(p.s, tg.total), lw = p.lights && p.lights.worst;
+          const cls = (p.canView ? 'click' : '') + (lw === 3 ? ' lag-red' : lw === 2 ? ' lag-yellow' : '');
+          return '<tr class="' + cls + '"' + (p.canView ? ' data-name="' + esc(p.name) + '" onclick="switchViewAs(this.dataset.name)"' : '') + '>' +
+            '<td class="l"><b>' + (i + 1) + '. ' + esc(p.name) + '</b>' + (d.dept || !p.dept ? '' : '<span class="dept-tag">' + esc(p.dept) + '</span>') + (p.left ? LEFT_TAG : '') +
+              (p.wl ? '<div class="row-meta" style="color:#3E5A6E;">🏋️ 減重 ' + money(p.wl.s) + '（額外抽成）</div>' : '') + '</td>' +
+            '<td class="num">' + money(p.s) + '</td>' +
+            '<td>' + (tg.total ? pbar_(pct, expPct_(p.lights && p.lights.total, tg.total)) + '<div class="row-meta">' + pct + '%　目標 ' + wan_(tg.total) + '</div>' : '<span class="row-meta">未設目標</span>') + '</td>' +
+            '<td>' + money(p.ns) + '<div class="row-meta">' + p.nc + ' 位</div></td>' +
+            '<td>' + money(p.os) + '<div class="row-meta">' + p.oc + ' 位</div></td>' +
+            (perfUser.consumeOn ? '<td class="cs-td" data-n="' + esc(p.name) + '"><span class="row-meta">…</span></td>' : '') +
+            '<td>' + p.rv + (tg.review ? '<span class="row-meta"> / ' + tg.review + '</span>' : '') + '</td>' +
+            '<td class="l">' + (p.lights ? ltMini_(p.lights.total, '總') + ltMini_(p.lights.newC, '新') + ltMini_(p.lights.oldC, '舊') : '') + '</td></tr>';
+        }).join('') : '<tr><td colspan="8" class="l"><span class="row-meta">這個月還沒有業績資料。</span></td></tr>') + '</tbody></table>';
+    }
+    // 電腦版左側：目前分頁底下列出子選單（跟內容上方的按鈕列同步）
+    function sideSync_() {
+      let box = document.getElementById('sideSub');
+      if (!box) { box = document.createElement('div'); box.id = 'sideSub'; box.className = 'side-sub'; }
+      const tabBtn = document.getElementById('tabPerf').classList.contains('active') ? 'perf' : document.getElementById('tabAdmin').classList.contains('active') ? 'admin' : '';
+      const nav = tabBtn ? document.querySelector('#' + tabBtn + 'Body > .ag-nav') : null;
+      if (!nav || !document.body.classList.contains('ui2')) { if (box.parentNode) box.parentNode.removeChild(box); return; }
+      const btn = document.getElementById(tabBtn === 'perf' ? 'tabPerf' : 'tabAdmin');
+      if (btn.nextElementSibling !== box) btn.insertAdjacentElement('afterend', box);
+      box.innerHTML = Array.prototype.map.call(nav.querySelectorAll('button'), function (b) {
+        let badge = '';
+        if (tabBtn === 'perf') {
+          const w = document.getElementById('pg_' + b.dataset.k), t = w && w.querySelector('.pg-badge');
+          if (t && t.textContent.trim()) badge = '<span class="sb" title="' + esc(t.textContent.trim()) + '">!</span>';
+        }
+        return '<button type="button" class="' + (b.classList.contains('on') ? 'on' : '') + '" data-k="' + esc(b.dataset.k) + '" onclick="' +
+          (tabBtn === 'perf' ? 'pgJump_' : 'agJump_') + '(this.dataset.k)"><span>' + esc(b.textContent) + '</span>' + badge + '</button>';
+      }).join('');
+    }
+
     function renderTeam(d) {
       teamData = d;
       PREFETCH = Object.assign({}, d.prefetch || {});      // 這次總覽帶回來的卡片資料
@@ -4980,7 +5212,8 @@
       // 全店
       const growth = d.growthPct === null ? '' : '<br>' + (d.growthPct >= 0
         ? '<span class="up">▲ ' + d.growthPct + '%</span>' : '<span class="down">▼ ' + Math.abs(d.growthPct) + '%</span>') + '　比上月同期';
-      html += '<div class="card visible hero"><div class="label">' + esc(d.monthLabel) + '　' + esc(d.scopeLabel) + '業績</div>' +
+      html += teamTilesHtml_(d);
+      html += '<div class="card visible hero ui1-only"><div class="label">' + esc(d.monthLabel) + '　' + esc(d.scopeLabel) + '業績</div>' +
         '<div class="big">' + money(s.s) + '</div>' +
         (t.total ? '<div class="progress"><div style="width:' + Math.min(pctOf_(s.s, t.total), 100) + '%"></div></div>' +
           '<div class="hint">' + esc(d.scopeLabel) + '目標' + (d.dept ? '（個人目標加總）' : '') + ' <b>' + money(t.total) + '</b>，已達成 ' + pctText_(s.s, t.total) +
@@ -5002,6 +5235,8 @@
           Math.round(d.splitStat.done / d.splitStat.total * 100) + '%）' + (d.splitStat.done < d.splitStat.total ? '，未拆帳的單業績暫依櫃台日報計算' : '，本月業績分配已定案') + '</div>' : '') +
         '</div>';
 
+      // 🎨 新版面：各店進度＋累計折線
+      html += trendCardHtml_(d);
       // 當日業績（部門主管不顯示）
       if (!d.deptHead) html += '<div class="card visible" id="dailyCard"><div class="section-title">📅　當日業績</div><div class="empty">載入中...</div></div>';
 
@@ -5106,6 +5341,7 @@
         ((cntLt.red || cntLt.yellow) ? '<div class="pace-box ' + (cntLt.red ? 'pace-red' : 'pace-yellow') + '" style="margin:0 0 8px;">⚠️ 本月 <b>' + (cntLt.red + cntLt.yellow) +
           ' 人</b>進度落後（🔴 ' + cntLt.red + '、🟡 ' + cntLt.yellow + '）</div>' : '') +
         '<button type="button" class="link-btn" onclick="teamSortLag=!teamSortLag; renderTeam(teamData)">' + (teamSortLag ? '改依總業績排序' : '改依落後程度排序') + '</button>' +
+        staffTableHtml_(staffList, d) + '<div class="m-cards">' +
         (staffList.length ? staffList.map(function (p, i) {
           const tg = p.target;
           const click = p.canView ? ' style="cursor:pointer;" data-name="' + esc(p.name) + '" onclick="switchViewAs(this.dataset.name)"' : '';
@@ -5126,7 +5362,7 @@
             (p.shareGroup !== undefined ? '　佔集團：業績 ' + ratioPct_(p.shareGroup) + '、現金 ' + ratioPct_(p.cashShareGroup) : '') + '</div>' +
             (p.wl ? '<div style="margin-top:8px; background:#EEF4F8; color:#3E5A6E; border-radius:10px; padding:8px 12px; font-weight:700;">🏋️ 減重業績 ' + money(p.wl.s) + '（' + p.wl.c + ' 筆）<span class="row-meta" style="font-weight:500;">　額外抽成，不算個人達成</span></div>' : '') +
             (perfUser.consumeOn ? '<div class="cs-slot" data-n="' + esc(p.name) + '"></div>' : '') + '</div>';
-        }).join('') : '<div class="empty">這個月還沒有業績資料。</div>') +
+        }).join('') : '<div class="empty">這個月還沒有業績資料。</div>') + '</div>' +
         (perfUser.consumeOn ? '<div id="csExtraRows"></div>' : '') + '</div>';
 
       // 部門主管只看業績和達成：不顯示課程統計、承接、待承接、目標設定
@@ -5276,6 +5512,10 @@
     // 把消耗放進「諮詢師業績」每個人的那一列；沒有業績的人（例如美容師）另外列在下面
     function csFillRows_(r) {
       const used = {};
+      document.querySelectorAll('.cs-td').forEach(function (el) {
+        const p = r.people.filter(function (x) { return x.name === el.dataset.n; })[0];
+        el.innerHTML = p ? '<span class="num">' + money(p.s) + '</span>' + (p.zone ? '<div>' + csZoneMini_(p.zone) + '</div>' : '') : '<span class="row-meta">—</span>';
+      });
       document.querySelectorAll('.cs-slot').forEach(function (el) {
         const p = r.people.filter(function (x) { return x.name === el.dataset.n; })[0];
         el.innerHTML = p ? csBlock_(p, p.daysLeft) : '';
@@ -5305,6 +5545,13 @@
     }
     function renderConsumeTeam_(r) {
       csFillRows_(r);
+      const kc = document.getElementById('k4Cons');
+      if (kc) {
+        const ref = r.hi || r.target;
+        kc.innerHTML = '<div class="kl">非手術消耗</div><div class="kv">' + money(r.s) + '</div><div class="ks">' +
+          (ref ? pbar_(r.s / ref * 100, null) + (r.target ? '低標 ' + wan_(r.target) : '') + (r.hi ? '・高標 ' + wan_(r.hi) : '') + (r.zone ? '<br>' + csZoneMini_(r.zone) : '')
+            : '還沒設定消耗低標／高標') + '</div>';
+      }
       const box = document.getElementById('consumeTeamCard');
       if (!box) return;
       box._data = r;
@@ -5382,6 +5629,10 @@
         renderConsumeMine_, function (run) { run.getConsumeMine({ name: name }); }, '💉　本月消耗（非手術）');
     }
     function renderConsumeMine_(r) {
+      const tc = document.getElementById('trioCons');
+      if (tc) tc.innerHTML = '<div class="kl">💉 本月消耗</div><div class="kv">' + money(r.s) + '</div><div class="ks">' +
+        (r.target || r.hi ? (r.target ? '低標 ' + wan_(r.target) : '') + (r.hi ? '・高標 ' + wan_(r.hi) : '') + (r.zone ? '<br>' + csZoneMini_(r.zone) : '')
+          : r.beauty ? '看各店美容部消耗（下方）' : '本月未設消耗標準') + '</div>';
       const box = document.getElementById('consumeMineCard');
       if (!box) return;
       let h = '<div class="card visible"><div class="section-title">💉　本月消耗（非手術）' + csLock_(r.testing, r.open) + '</div>' +
@@ -5516,7 +5767,9 @@
       }
       let targetHtml;
       if (t.amount > 0) {
-        targetHtml = '<div class="progress"><div style="width:' + Math.min(t.pct, 100) + '%"></div></div>' +
+        targetHtml = '<div class="progress ui1-only"><div style="width:' + Math.min(t.pct, 100) + '%"></div></div>' +
+          '<div class="ui2-only">' + pbar_(t.pct, d.pace ? expPct_(d.pace.total, t.amount) : null) +
+          (d.pace && expPct_(d.pace.total, t.amount) ? '<div class="mk-note"><i></i>直線＝今天應該要到的進度（' + money(d.pace.total.expected) + '）</div>' : '') + '</div>' +
           '<div class="hint">目標 <b>' + money(t.amount) + '</b>，已達成 <b>' + t.pct + '%</b></div>' +
           (t.remaining > 0
             ? '<div class="hint">還差 <b>' + money(t.remaining) + '</b>，剩 <b>' + d.daysLeft + '</b> 個工作天，平均每個工作天要做 <b>' + money(t.dailyNeeded) + '</b></div>'
@@ -5526,12 +5779,26 @@
       }
       html += '<div class="card visible hero">' +
         '<div class="label">' + d.monthLabel + '累積業績</div>' +
-        '<div class="big">' + money(k.month.s) + '</div>' + targetHtml +
+        '<div class="big">' + money(k.month.s) + '</div>' +
+        '<div class="hm ui2-only">' +
+          '<div><div class="l">達成率</div><div class="v">' + (t.amount > 0 ? t.pct + '%' : '—') + '</div></div>' +
+          '<div><div class="l">新客業績</div><div class="v">' + money(d.newOld.newSales) + '</div></div>' +
+          '<div><div class="l">舊客業績</div><div class="v">' + money(d.newOld.oldSales) + '</div></div>' +
+          '<div><div class="l">成交</div><div class="v">' + k.month.c + ' 筆</div></div></div>' +
+        targetHtml +
         (d.pace ? paceText_(d.pace.total, '總業績') +
           '<div class="hint" style="margin-top:6px;">' + offText_(d.pace) + '（依' + esc(d.pace.branch) + '的公休規則計算進度）</div>' : '') +
         '<div class="hint">' + growth + '<br>依目前速度，月底預估 <b>' + money(k.forecast) + '</b>' +
         (d.rank ? '<br>🏅 本月排名第 <b>' + d.rank.rank + '</b> 名（共 ' + d.rank.total + ' 位）' : '') +
         '</div></div>';
+
+      // 🎨 新版面：消耗／評論／排名 三張小卡
+      const rvv = d.reviews || { count: 0, target: 0 };
+      html += '<div class="trio ui2-only">' +
+        (perfUser.consumeOn ? kTile_('💉 本月消耗', '…', '載入中', 'trioCons') : kTile_('📅 今日', money(k.today.s), k.today.c + ' 筆成交')) +
+        kTile_('⭐ Google 評論', rvv.count + (rvv.target ? ' <span style="font-size:15px; color:var(--text-muted);">/ ' + rvv.target + '</span>' : '') + ' 則',
+          rvv.target ? pbar_(rvv.count / rvv.target * 100, null) + (rvv.count >= rvv.target ? '🎉 已達標' : '還差 ' + (rvv.target - rvv.count) + ' 則') : '未設評論目標') +
+        kTile_('🏅 本月排名', d.rank ? '第 ' + d.rank.rank + ' 名' : '—', d.rank ? '共 ' + d.rank.total + ' 位' : '還沒有排名') + '</div>';
 
       // --- 新客／舊客 ---
       const no = d.newOld;
@@ -5684,7 +5951,7 @@
         { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] }
       ],
       team: [
-        { k: 'today', t: '📅 今日與進度', s: '📅 今日', items: ['#dailyCard', '本月進度'] },
+        { k: 'today', t: '📅 今日與進度', s: '📅 今日', items: ['#trendCard', '#dailyCard', '本月進度'] },
         { k: 'people', t: '👥 人員', s: '👥 人員', items: ['諮詢師業績'] },
         { k: 'ana', t: '💰 業績分析', s: '💰 分析', items: ['各診所', '療程類別業績', '品項銷售', '付款結構', '#reviewIssueCard', 'Google 評論進度'] },
         { k: 'cons', t: '💉 非手術消耗', s: '💉 消耗', items: ['#consumeTeamCard'] },
@@ -5773,6 +6040,7 @@
         const w = document.getElementById('pg_' + btn.dataset.k);
         btn.classList.toggle('on', !!(w && perfOpen[w.dataset.view][btn.dataset.k]));
       });
+      sideSync_();
     }
     function pgOpen_(k, force) {
       const w = document.getElementById('pg_' + k);
@@ -6484,8 +6752,23 @@
       }).join('') : '<div class="empty">這個月還沒有營業報表的品項。</div>') +
         '<div class="hint" style="margin-top:0;">依營業報表的「項目（中）」統計，拆帳單只算分到的部分；0 元的贈送品項、還沒有品項的單不列入。' +
           (r.provTotal ? '其中 ' + money(r.provTotal) + ' 來自品項日報表（暫定）。' : '') + '</div>';
-      // 每張單
-      h += '<div class="group-title">每張單</div>' + (r.rows.length ? r.rows.slice((dl.page - 1) * dl.per, dl.page * dl.per).map(function (x) {
+      // 每張單（電腦版新版面：表格；手機照舊）
+      const pageRows = r.rows.slice((dl.page - 1) * dl.per, dl.page * dl.per);
+      h += '<div class="group-title">每張單</div>';
+      if (pageRows.length) h += '<table class="st-table"><thead><tr><th class="l">日期</th><th class="l">顧客</th><th class="l">單號</th><th class="l">付款</th><th class="l">品項</th><th>金額</th></tr></thead><tbody>' +
+        pageRows.map(function (x) {
+          const tags = (x.custType === '新客' && !x.internal ? '<span class="new-tag">新客</span>' : '') + reconTag_(x.recon) +
+            (x.whole ? '<span class="pay-tag">拆帳</span>' : '') + (x.service ? '<span class="pay-tag">服務</span>' : '') +
+            (x.change ? '<span class="pay-tag">療程更改</span>' : '') + (x.internal ? '<span class="pay-tag">非個人業績</span>' : '') +
+            (x.isTest ? '<span class="pay-tag" style="background:#EDE3F5; color:#6B4E8C;">🧪 測試</span>' : '');
+          const items = x.items.length ? x.items.map(function (it) { return esc(it.name || '（未填品項）') + (it.gift ? '（贈）' : ''); }).join('、') : (x.noItems ? '<span class="row-meta">營業報表匯入後顯示</span>' : '');
+          return '<tr><td class="l" style="white-space:nowrap;">' + esc(x.date.slice(5).replace('-', '/')) + '</td>' +
+            '<td class="l"><b>' + esc(x.customer || '（未填姓名）') + '</b>' + tags + '</td>' +
+            '<td class="l row-meta">' + esc(x.receipt || '') + '</td><td class="l" style="white-space:nowrap;">' + esc(payWord(x.payType)) + '</td>' +
+            '<td class="l" style="font-size:13.5px;">' + items + (x.whole ? '<div class="row-meta">分到 ' + money(x.amount) + '／整張 ' + money(x.whole) + '</div>' : '') + '</td>' +
+            '<td class="num' + (x.amount < 0 ? ' neg' : '') + '">' + money(x.amount) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      h += '<div class="m-cards">' + (pageRows.length ? pageRows.map(function (x) {
         const tags = (x.custType === '新客' && !x.internal ? '<span class="new-tag">新客</span>' : '') + reconTag_(x.recon) +
           (x.whole ? '<span class="pay-tag">拆帳</span>' : '') + (x.service ? '<span class="pay-tag">服務（不收費）</span>' : '') +
           (x.change ? '<span class="pay-tag">療程更改</span>' : '') + (x.internal ? '<span class="pay-tag">非個人業績</span>' : '') +
@@ -6505,7 +6788,7 @@
           '<div class="row-meta">' + esc(x.date.slice(5).replace('-', '/')) + (x.receipt ? '　單號 ' + esc(x.receipt) : '') + '　' + esc(payWord(x.payType)) +
           (x.whole ? '<br>分到 ' + money(x.amount) + '／整張 ' + money(x.whole) : '') + '</div>' + items + '</div>' +
           '<div class="amount' + (x.amount < 0 ? ' neg' : '') + '">' + money(x.amount) + '</div></div></div>';
-      }).join('') : '<div class="empty">這個月沒有成交紀錄。</div>');
+      }).join('') : '<div class="empty">這個月沒有成交紀錄。</div>') + '</div>';
       if (pages > 1) h += '<div style="display:flex; justify-content:center; align-items:center; gap:12px; margin-top:12px;">' +
         '<button type="button" class="mini-btn grey"' + (dl.page <= 1 ? ' disabled' : '') + ' onclick="dl.page--; renderDeals_(); document.getElementById(\'dealCard\').scrollIntoView({behavior:\'smooth\'})">‹ 上一頁</button>' +
         '<span class="row-meta">第 ' + dl.page + '／' + pages + ' 頁</span>' +
