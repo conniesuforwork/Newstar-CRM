@@ -321,6 +321,17 @@
     .group-title.first { margin-top: 0; }
     .count-pill { background: var(--primary-light); color: var(--primary-dark); border-radius: 999px; padding: 1px 10px; font-size: 13px; }
     .count-pill.red { background: var(--danger-light); color: #9B5F4D; }
+    /* 🎂 關懷提醒 */
+    .care-tag { display: inline-block; font-size: 12.5px; font-weight: 800; border-radius: 999px; padding: 2px 9px; margin: 0 4px 2px 0; }
+    .care-tag.done { background: #E3ECDD; color: #4C6142; }
+    .care-tag.late { background: #F6DDD7; color: #A8442F; }
+    .care-tag.soon { background: #FFF1CC; color: #8A6A2F; }
+    .care-tag.todo { background: #EEF4F8; color: #3E5A6E; }
+    .row-item.care-late { background: #FCF1EE; border-radius: 12px; padding: 10px; }
+    .care-banner { border-radius: 12px; padding: 10px 14px; font-weight: 700; margin: 6px 0 8px; line-height: 1.6; }
+    .care-banner.soon { background: #FFF6DD; color: #8A6A2F; }
+    .care-banner.late { background: #FBE9E5; color: #A8442F; }
+    .care-sum { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-left: 6px; }
 
     .row-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
     .row-item:last-child { border-bottom: none; }
@@ -1014,7 +1025,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v57.0<span id="verNote" style="display:none;">（新版面第二階段：配色＋側邊子選單＋數字卡＋表格＋折線圖，管理員先看）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v57.1<span id="verNote" style="display:none;">（修正「已關懷」存檔；新增壽星／沉睡客關懷提醒、主管關懷進度、月報未關懷名單）</span></div>
   </div>
 
   <script>
@@ -1034,7 +1045,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v57.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v57.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -1044,6 +1055,9 @@
       }
       if (!CRM_API_URL) { fail(new Error('尚未設定 CRM_API_URL')); return; }
       let tries = 0;
+      // 只有「讀資料」失敗才自動重試；存檔類重試可能會重複寫入（「已關懷」後端會防重複，所以可以重試）
+      const callName = fn === 'crmCall' ? String((args || [])[1] || '') : fn;
+      const canRetry = /^(get|search|list|fetch|capabilities|adminFind)/.test(callName) || callName === 'logCareFromApp';
       const go = function () {
         tries++;
         fetch(CRM_API_URL, {
@@ -1063,7 +1077,8 @@
             if (res.ok) ok(res.data); else fail(new Error(res.error));
           })
           .catch(function (err) {
-            if (tries < 3) setTimeout(go, 800 * tries);
+            if (canRetry && tries < 3) setTimeout(go, 800 * tries);
+            else if (!canRetry) fail(new Error('連線中斷（' + (err && err.message || '') + '）。資料可能已經存進去了，請先按「重新整理」確認，沒有再重做一次'));
             else fail(new Error('連不上後端：' + (err && err.message || '') + '。若一直出現，請檢查部署「誰可以存取」是否為「所有人」'));
           });
       };
@@ -5365,6 +5380,7 @@
         }).join('') : '<div class="empty">這個月還沒有業績資料。</div>') + '</div>' +
         (perfUser.consumeOn ? '<div id="csExtraRows"></div>' : '') + '</div>';
 
+      if (d.isCurrent) html += '<div id="careProgCard"><div class="card visible"><div class="section-title">🎂　關懷進度（壽星／沉睡客）</div><div class="empty">載入中...</div></div></div>';
       // 部門主管只看業績和達成：不顯示課程統計、承接、待承接、目標設定
       if (!d.deptHead) {
         html += '<div id="courseSumCard"></div><div id="takeoverCard"></div><div id="unassignedCard"></div><div id="splitPayCard"></div>';
@@ -5373,6 +5389,7 @@
       document.getElementById('perfBody').innerHTML = html;
       perfGroup_('team');
       if (document.getElementById('mkBox')) { renderMkCtl_(); document.getElementById('mkBox').innerHTML = '<div class="empty">選好區間後按「查詢」。</div>'; }
+      if (d.isCurrent) loadCareProg_(d.scope || '');
       if (d.deptHead) { if (perfUser.consumeOn) loadConsumeTeam_(d.monthKey, d.scope || ''); return; }
       loadDaily_('');
       loadTakeoverCards_();
@@ -5380,6 +5397,54 @@
       loadSplitPay_(d.monthKey, d.scope || '');
       loadReviewIssues_(d.monthKey);
       if (perfUser.consumeOn) loadConsumeTeam_(d.monthKey, d.scope || '');
+    }
+
+    // ---------- 🎂 主管：關懷進度（壽星本月有沒有關懷、沉睡客近 30 天有沒有關心） ----------
+    let careProg = null, careOpen = {};
+    function loadCareProg_(scope) {
+      api().withSuccessHandler(function (r) { careProg = r; renderCareProg_(); })
+        .withFailureHandler(function (err) {
+          const box = document.getElementById('careProgCard');
+          if (box) box.innerHTML = '<div class="card visible"><div class="section-title">🎂　關懷進度（壽星／沉睡客）</div><div class="empty">' + esc(err.message) + '</div></div>';
+        }).getCareProgress(scope);
+    }
+    function careToggle_(n) { careOpen[n] = !careOpen[n]; renderCareProg_(); }
+    function renderCareProg_() {
+      const box = document.getElementById('careProgCard');
+      if (!box || !careProg) return;
+      const r = careProg, ppl = r.people || [];
+      let undone = 0;
+      ppl.forEach(function (p) { undone += (p.bd.total - p.bd.done) + (p.sl.total - p.sl.done); });
+      const pct = function (a, b) { return b ? Math.round(a / b * 100) : 100; };
+      const stName = { late: '🔴 生日已過', soon: '⏰ 本週生日', wait: '月底生日', todo: '💬 待關心' };
+      let h = '<div class="card visible"><div class="section-title">🎂　關懷進度（壽星／沉睡客）' +
+        '<span class="count-pill' + (undone ? ' red' : '') + '">未關懷 ' + undone + '</span></div>' +
+        '<span id="careProgFlag" style="display:none;" data-n="' + undone + '"></span>' +
+        '<div class="hint" style="margin-top:0;">壽星：本月有關懷就算；沉睡客（超過 ' + r.sleepDays + ' 天沒回來）：近 30 天有關心就算。點人員看還沒關懷的名單，月底的月報 Excel 也有「未關懷名單」。</div>';
+      if (!ppl.length) h += '<div class="empty">這個範圍目前沒有壽星或沉睡客。</div>';
+      else {
+        h += '<table class="cp-table" style="width:100%; border-collapse:collapse; font-size:14px; margin-top:8px;"><thead><tr style="background:#F4EDE1; color:#6E5D49;">' +
+          '<th style="text-align:left; padding:8px;">人員</th><th style="padding:8px;">壽星 已關懷</th><th style="padding:8px;">生日已過未關懷</th><th style="padding:8px;">沉睡客 已關心</th></tr></thead><tbody>' +
+          ppl.map(function (p) {
+            const bdp = pct(p.bd.done, p.bd.total), slp = pct(p.sl.done, p.sl.total);
+            const bad = p.bd.late > 0;
+            let row = '<tr style="cursor:pointer; border-bottom:1px solid #F3ECE1;' + (bad ? ' background:#FCF1EE;' : '') + '" data-n="' + esc(p.name) + '" onclick="careToggle_(this.dataset.n)">' +
+              '<td style="padding:9px 8px;"><b>' + esc(p.name) + '</b> <span class="row-meta">' + (careOpen[p.name] ? '▾' : '▸') + ' 未關懷 ' + p.todo.length + '</span></td>' +
+              '<td style="text-align:center;">' + (p.bd.total ? p.bd.done + ' / ' + p.bd.total + '<div class="row-meta">' + bdp + '%</div>' : '<span class="row-meta">—</span>') + '</td>' +
+              '<td style="text-align:center;">' + (p.bd.late ? '<b style="color:#A8442F;">🔴 ' + p.bd.late + '</b>' : '<span class="row-meta">0</span>') + '</td>' +
+              '<td style="text-align:center;">' + (p.sl.total ? p.sl.done + ' / ' + p.sl.total + '<div class="row-meta">' + slp + '%</div>' : '<span class="row-meta">—</span>') + '</td></tr>';
+            if (careOpen[p.name]) {
+              row += '<tr><td colspan="4" style="padding:4px 8px 10px 18px; background:#FBF8F2;">' + (p.todo.length ? p.todo.map(function (x) {
+                return '<div class="row-meta" style="padding:3px 0;"><span class="care-tag ' + (x.state === 'late' ? 'late' : x.state === 'todo' ? 'todo' : 'soon') + '">' + (stName[x.state] || '') + '</span>' +
+                  esc(x.type) + '　<b style="color:var(--text);">' + esc(x.name || '（未填姓名）') + '</b>　' + esc(x.phone) + '　' + esc(x.info) +
+                  (x.lastCare ? '　上次關懷 ' + esc(x.lastCare) : '') + '</div>';
+              }).join('') : '<div class="row-meta">都關懷過了 🎉</div>') + '</td></tr>';
+            }
+            return row;
+          }).join('') + '</tbody></table>';
+      }
+      box.innerHTML = h + '</div>';
+      try { pgHead_(); } catch (e) {}
     }
 
     // ---------- 💉 非手術消耗：主管畫面 ----------
@@ -5862,14 +5927,21 @@
         ['A', 'B', 'C', 'D'].map(function (g) {
           return '<span class="tag grade-' + g.toLowerCase() + '">' + g + ' 級 ' + c.gradeCount[g] + ' 位</span>';
         }).join('') + '</div>';
-      html += '<div class="group-title first">🎂 本月壽星 <span class="count-pill">' + c.birthdays.length + '</span></div>';
+      const cs = c.care || null;
+      html += '<span id="careFlag" style="display:none;" data-late="' + (cs ? cs.bd.late : 0) + '" data-sl="' + (cs ? cs.sl.total - cs.sl.done : 0) + '"></span>';
+      html += '<div class="group-title first">🎂 本月壽星 <span class="count-pill">' + c.birthdays.length + '</span>' +
+        (cs && cs.bd.total ? '<span class="care-sum">✅ 已關懷 ' + cs.bd.done + '｜未關懷 ' + (cs.bd.total - cs.bd.done) + '</span>' : '') + '</div>';
+      if (cs && cs.bd.late) html += '<div class="care-banner late">🔴 有 ' + cs.bd.late + ' 位壽星生日已經過了還沒關懷，記得打聲招呼、提醒生日禮！</div>';
+      if (cs && cs.bd.soon) html += '<div class="care-banner soon">🎂 本週有 ' + cs.bd.soon + ' 位壽星生日，記得提前關懷、提醒生日禮喔！</div>';
       html += c.birthdays.length ? c.birthdays.map(function (x) {
         return custItem(x, '生日 ' + esc(x.birthday) + (x.last ? '　上次到診 ' + esc(x.last) : '　尚未消費'), '生日關懷');
       }).join('') : '<div class="empty">這個月沒有壽星。</div>';
 
-      html += '<div class="group-title">💤 超過 ' + (c.sleepDays || 90) + ' 天沒回來 <span class="count-pill red">' + c.sleepingCount + '</span></div>';
+      html += '<div class="group-title">💤 超過 ' + (c.sleepDays || 90) + ' 天沒回來 <span class="count-pill red">' + c.sleepingCount + '</span>' +
+        (cs && cs.sl.total ? '<span class="care-sum">近 30 天已關心 ' + cs.sl.done + '｜未關心 ' + (cs.sl.total - cs.sl.done) + '</span>' : '') + '</div>';
+      if (cs && cs.sl.total - cs.sl.done > 0) html += '<div class="care-banner soon" style="background:#EEF4F8; color:#3E5A6E;">💬 有 ' + (cs.sl.total - cs.sl.done) + ' 位老客人超過 ' + (c.sleepDays || 90) + ' 天沒回來、近 30 天也還沒關心，找時間問候一下吧！</div>';
       if (c.sleeping.length) {
-        if (c.sleepingCount > c.sleeping.length) html += '<div class="empty">依累積消費排序，先顯示前 ' + c.sleeping.length + ' 位。</div>';
+        if (c.sleepingCount > c.sleeping.length) html += '<div class="empty">還沒關心的排前面（再依累積消費），先顯示前 ' + c.sleeping.length + ' 位。</div>';
         html += c.sleeping.map(function (x) {
           return custItem(x, x.days + ' 天前來過（' + esc(x.last) + '）　累積 ' + money(x.total), '沉睡喚醒');
         }).join('');
@@ -5955,7 +6027,7 @@
         { k: 'people', t: '👥 人員', s: '👥 人員', items: ['諮詢師業績'] },
         { k: 'ana', t: '💰 業績分析', s: '💰 分析', items: ['各診所', '療程類別業績', '品項銷售', '付款結構', '#reviewIssueCard', 'Google 評論進度'] },
         { k: 'cons', t: '💉 非手術消耗', s: '💉 消耗', items: ['#consumeTeamCard'] },
-        { k: 'todo', t: '🧩 待處理', s: '🧩 待處理', items: ['對帳', '業績異動', '#unassignedCard', '#takeoverCard', '#splitPayCard', '#courseSumCard'] },
+        { k: 'todo', t: '🧩 待處理', s: '🧩 待處理', items: ['#careProgCard', '對帳', '業績異動', '#unassignedCard', '#takeoverCard', '#splitPayCard', '#courseSumCard'] },
         { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] },
         { k: 'mkt', t: '📣 行銷新客分析', s: '📣 行銷', items: ['行銷新客分析'] }
       ]
@@ -6024,7 +6096,13 @@
         w.classList.toggle('closed', !on);
         w.querySelector('.ag-n').textContent = on ? '▾ 收合' : '▸ 展開';
         const b = w.querySelector('.ag-body'), out = [];
-        if (k === 'cust') { const n = pill(b, '逾期'); if (n) out.push('🔴 逾期 ' + n); }
+        if (k === 'cust') {
+          const n = pill(b, '逾期'); if (n) out.push('🔴 逾期 ' + n);
+          const cf = b.querySelector('#careFlag');
+          if (cf && Number(cf.dataset.late)) out.push('🎂 壽星未關懷 ' + cf.dataset.late);
+          if (cf && Number(cf.dataset.sl)) out.push('💬 沉睡客待關心 ' + cf.dataset.sl);
+        }
+        if (k === 'todo') { const cp = b.querySelector('#careProgFlag'); if (cp && Number(cp.dataset.n)) out.push('🎂 未關懷 ' + cp.dataset.n); }
         if (k === 'todo') {
           const ua = pill(b, '待承接'), tk = pill(b, '承接申請');
           if (ua) out.push('待承接 ' + ua);
@@ -6945,14 +7023,26 @@
         '</div>';
     }
 
+    // 🎂／💤 關懷狀態標籤
+    function careTag_(x, kind) {
+      if (!x.care) return '';
+      const today = localDateStr().slice(5).replace('-', '/');
+      if (x.care === 'done') return '<span class="care-tag done">✅ ' + (kind === '沉睡喚醒' ? '30 天內已關心 ' : '已關懷 ') + esc(x.lastCare || '') + '</span>';
+      if (x.care === 'late') return '<span class="care-tag late">🔴 生日已過，還沒關懷！記得提醒生日禮</span>';
+      if (x.care === 'soon') return '<span class="care-tag soon">' + (x.birthday === today ? '🎂 今天生日！' : '⏰ 本週生日，記得關懷') + '</span>';
+      if (x.care === 'todo') return '<span class="care-tag todo">💬 該關心一下了</span>';
+      return '';
+    }
     function custItem(x, meta, kind) {
       const grade = (x.grade ? ' <span class="tag grade-' + esc(x.grade.toLowerCase()) + '">' + esc(x.grade) + '</span>' : '') +
         (x.lastGrade ? ' <span class="tag">去年 ' + esc(x.lastGrade) + '</span>' : '');
-      return '<div class="row-item"><div class="row-top"><div><div class="row-name">' + esc(x.name || '（未填姓名）') + grade + '</div>' +
+      const tag = careTag_(x, kind);
+      return '<div class="row-item' + (x.care === 'late' ? ' care-late' : '') + '"><div class="row-top"><div><div class="row-name">' + esc(x.name || '（未填姓名）') + grade + '</div>' +
+        (tag ? '<div style="margin:3px 0 1px;">' + tag + '</div>' : '') +
         '<div class="row-meta">' + (x.phone ? '📱 ' + esc(x.phone) + '<br>' : '') + meta +
-        (x.lastCare ? '<br>💬 上次關懷 ' + esc(x.lastCare) : '') + '</div></div></div>' +
+        (x.lastCare && x.care !== 'done' ? '<br>💬 上次關懷 ' + esc(x.lastCare) : '') + '</div></div></div>' +
         '<div class="row-actions">' +
-          (x.phone ? '<button class="mini-btn" data-phone="' + esc(x.phone) + '" data-name="' + esc(x.name) + '" data-kind="' + esc(kind) + '" onclick="careAct(this)">✓ 已關懷</button>' : '') +
+          (x.phone ? '<button class="mini-btn" data-phone="' + esc(x.phone) + '" data-name="' + esc(x.name) + '" data-kind="' + esc(kind) + '" onclick="careAct(this)">✓ 記錄已關懷</button>' : '') +
           '<button class="mini-btn brown" data-name="' + esc(x.name) + '" onclick="quickPick(this.dataset.name)">🧾 記一筆消費</button>' +
         '</div></div>';
     }
@@ -6971,9 +7061,15 @@
       box.style.opacity = '0.45';
       box.style.pointerEvents = 'none';
       api()
-        .withSuccessHandler(function () {
+        .withSuccessHandler(function (r) {
           box.style.opacity = '1';
-          box.innerHTML = '<div class="done-text">✅ 已記錄關懷</div>';
+          box.innerHTML = '<div class="done-text">' + (r && r.already ? '✅ 今天已經記錄過了' : '✅ 已記錄關懷') + '</div>';
+          const item = box.closest('.row-item');
+          if (item) {
+            item.classList.remove('care-late');
+            const tg = item.querySelector('.care-tag');
+            if (tg) { tg.className = 'care-tag done'; tg.textContent = '✅ 已關懷 ' + localDateStr().slice(5).replace('-', '/'); }
+          }
           perfStale = true;
         })
         .withFailureHandler(function (err) {
