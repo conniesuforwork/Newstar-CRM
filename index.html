@@ -479,6 +479,10 @@
     body.ui2 .hm.ui2-only { display: grid !important; }
     body.ui2 .hero .pace-box b, body.ui2 .hero .pace-box span { color: inherit; }
     body.ui2 .hero .up { color: #BFE3C9; } body.ui2 .hero .down { color: #F6C2B4; }
+    /* 咖啡色大卡裡的淺色區塊（例如消耗進度）：字固定用深色，不跟著大卡變米白 */
+    body.ui2 .hero .cs-box, body.ui2 .hero .cs-box b, body.ui2 .hero .cs-box span { color: #3A3128; }
+    body.ui2 .hero .cs-box .row-meta, body.ui2 .hero .cs-box .hint { color: #6B5A4C; }
+    body.ui2 .hero .cs-box .up { color: #4C7A55; } body.ui2 .hero .cs-box .down { color: #A8442F; }
     body.ui2 .k4.ui2-only, body.ui2 .trio.ui2-only { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     body.ui2 .trio.ui2-only { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .kt { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); min-width: 0; }
@@ -1025,7 +1029,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v57.1<span id="verNote" style="display:none;">（修正「已關懷」存檔；新增壽星／沉睡客關懷提醒、主管關懷進度、月報未關懷名單）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v57.2<span id="verNote" style="display:none;">（修正咖啡色大卡裡消耗進度的字看不到）</span></div>
   </div>
 
   <script>
@@ -1045,7 +1049,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v57.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v57.2';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -5539,7 +5543,7 @@
     function csBlock_(p, daysLeft, title) {
       const lo = p.target || 0, hi = p.hi || 0, z = p.zone;
       const wan = function (v) { return v >= 10000 && v % 10000 === 0 ? (v / 10000) + '萬' : money(v); };
-      let h = '<div style="margin-top:10px; background:#F7F4F0; border-radius:12px; padding:10px 12px;">' +
+      let h = '<div class="cs-box" style="margin-top:10px; background:#F7F4F0; border-radius:12px; padding:10px 12px;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-weight:800;">' +
         '<span>💉 ' + (title || '非手術消耗') + ' ' + money(p.s) + '</span>' + (z && (lo || hi) ? '' : z ? csZoneTag_(z) : '<span class="row-meta">未設消耗標準</span>') + '</div>';
       if (lo || hi) {
