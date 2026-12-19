@@ -456,7 +456,9 @@
     .st-table { display: none; }
     body.ui2 { --bg: #FBF8F2; --border: #F0E9DD; --shadow: 0 1px 2px rgba(60, 45, 25, 0.04); }
     body.ui2 .topbar { background: radial-gradient(120% 60% at 20% 0%, rgba(255, 236, 200, 0.14), transparent 60%), linear-gradient(170deg, #2E271D 0%, #4A3C2A 40%, #6E5A3E 75%, #8C7550 100%); }
-    body.ui2 .tab-btn.active, body.ui2 .ag-nav button.on { background: linear-gradient(135deg, #E6CB93 0%, #CDAA6A 55%, #B48F52 100%); color: #33281B; border-color: transparent;
+    body.ui2 .ag-nav button.on { background: #fff; color: var(--text); box-shadow: none; }
+    body.ui2 .ag-nav button.on::after, .side-sub button.on .sn::after { content: " •"; color: #CDAA6A; font-weight: 900; }
+    body.ui2 .tab-btn.active, body.ui2 .ag-nav button.sel { background: linear-gradient(135deg, #E6CB93 0%, #CDAA6A 55%, #B48F52 100%); color: #33281B; border-color: transparent;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px rgba(0, 0, 0, 0.22); }
     body.ui2 .progress { background: #F0E9DE; }
     body.ui2 .progress > div { background: linear-gradient(90deg, #2C6E6A, #4E8F86); }
@@ -536,7 +538,7 @@
       body.ui2 .side-sub button { background: transparent; border: none; color: #E9DCC6; text-align: left; padding: 8px 10px; border-radius: 9px; font-size: 14.5px; cursor: pointer;
         display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: inherit; }
       body.ui2 .side-sub button:hover { background: rgba(255, 255, 255, 0.08); }
-      body.ui2 .side-sub button.on { color: #F6D9A0; font-weight: 800; background: rgba(230, 203, 147, 0.12); }
+      body.ui2 .side-sub button.sel { color: #F6D9A0; font-weight: 800; background: rgba(230, 203, 147, 0.16); }
       body.ui2 .side-sub .sb { background: #C0634B; color: #fff; border-radius: 999px; font-size: 11px; line-height: 1; padding: 3px 6px; font-weight: 800; }
     }
   </style>
@@ -1029,7 +1031,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v58.1<span id="verNote" style="display:none;">（修正分區重複、左側選單沒反應；美容師減重、猛健樂算個人消耗）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v58.2<span id="verNote" style="display:none;">（左側選單只亮最後點的那一個，展開中的旁邊放小圓點）</span></div>
   </div>
 
   <script>
@@ -1049,7 +1051,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v58.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v58.2';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -2636,7 +2638,19 @@
       agSave_();
       agNav_();
     }
+    // 左側選單／分區按鈕：只亮「最後點的那一個」（展開中的只在旁邊放小圓點）
+    const navSel = {};
+    function navSelKey_() {
+      if (document.getElementById('tabAdmin').classList.contains('active')) return 'admin';
+      const w = document.querySelector('#perfBody .ag');
+      return 'perf-' + (w ? w.dataset.view : '');
+    }
+    function navSelApply_() {
+      const k = navSel[navSelKey_()];
+      document.querySelectorAll('#perfBody > .ag-nav button, #adminBody > .ag-nav button').forEach(function (b) { b.classList.toggle('sel', !!k && b.dataset.k === k); });
+    }
     function agJump_(k) {
+      navSel.admin = k;
       agOpen_(k, true);
       document.getElementById('ag_' + k).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -5354,6 +5368,7 @@
     }
     // 電腦版左側：目前分頁底下列出子選單（跟內容上方的按鈕列同步）
     function sideSync_() {
+      try { navSelApply_(); } catch (e) {}
       let box = document.getElementById('sideSub');
       if (!box) { box = document.createElement('div'); box.id = 'sideSub'; box.className = 'side-sub'; }
       const tabBtn = document.getElementById('tabPerf').classList.contains('active') ? 'perf' : document.getElementById('tabAdmin').classList.contains('active') ? 'admin' : '';
@@ -5367,8 +5382,9 @@
           const w = document.getElementById('pg_' + b.dataset.k), t = w && w.querySelector('.pg-badge');
           if (t && t.textContent.trim()) badge = '<span class="sb" title="' + esc(t.textContent.trim()) + '">!</span>';
         }
-        return '<button type="button" class="' + (b.classList.contains('on') ? 'on' : '') + '" data-k="' + esc(b.dataset.k) + '" onclick="' +
-          (tabBtn === 'perf' ? 'pgJump_' : 'agJump_') + '(this.dataset.k)"><span>' + esc(b.textContent) + '</span>' + badge + '</button>';
+        const sel = navSel[navSelKey_()] === b.dataset.k;
+        return '<button type="button" class="' + (b.classList.contains('on') ? 'on' : '') + (sel ? ' sel' : '') + '" data-k="' + esc(b.dataset.k) + '" onclick="' +
+          (tabBtn === 'perf' ? 'pgJump_' : 'agJump_') + '(this.dataset.k)"><span class="sn">' + esc(b.textContent) + '</span>' + badge + '</button>';
       }).join('');
     }
 
@@ -6321,6 +6337,7 @@
       pgHead_();
     }
     function pgJump_(k) {
+      navSel[navSelKey_()] = k;
       pgOpen_(k, true);
       document.getElementById('pg_' + k).scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
