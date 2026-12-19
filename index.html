@@ -1029,7 +1029,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v58.0<span id="verNote" style="display:none;">（新增活動組數：新春、回娘家；財務拆帳多存總額）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v58.1<span id="verNote" style="display:none;">（修正分區重複、左側選單沒反應；美容師減重、猛健樂算個人消耗）</span></div>
   </div>
 
   <script>
@@ -1049,7 +1049,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v58.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v58.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -3270,16 +3270,24 @@
         (x.how !== '自動' ? '　✍️ ' + esc(x.how) : '') +
         (x.lines.length > 1 || /回娘家/.test(x.camp) ? '<br>拆帳：' + x.lines.map(function (l) { return esc(l.item) + ' ' + Number(l.total).toLocaleString(); }).join('＋') : '') + '</div></div>';
     }
+    // 「🎯 活動組數」那一區：有活動才顯示（不重新分組，只顯示／隱藏，避免分區重複）
+    function actGroupShow_(on) {
+      const w = document.getElementById('pg_act');
+      if (w) w.style.display = on ? '' : 'none';
+      document.querySelectorAll('#perfBody > .ag-nav [data-k="act"]').forEach(function (b) { b.style.display = on ? '' : 'none'; });
+      try { pgHead_(); } catch (e) {}
+    }
     // 個人
     function loadActMine_(name) {
       api().withSuccessHandler(function (r) { renderActMine_(r); }).withFailureHandler(function () {
         const b = document.getElementById('actMineCard'); if (b) b.innerHTML = '';
+        actGroupShow_(false);
       }).getActMine({ name: name });
     }
     function renderActMine_(r) {
       const box = document.getElementById('actMineCard');
       if (!box) return;
-      if (!r || !r.on) { box.innerHTML = ''; try { perfGroup_('mine'); } catch (e) {} return; }
+      if (!r || !r.on) { box.innerHTML = ''; actGroupShow_(false); return; }
       const pct = Math.min(r.n / (r.hi * 1.25) * 100, 100), lo = r.lo / (r.hi * 1.25) * 100, hi = 80;
       const needN = Math.max(r.hi - r.n, 0), needAmt = Math.max(r.hiAmt - r.amt, 0);
       const camps = r.camps.map(function (c) { return '<div><div class="l">' + esc(c.name.replace('電音波舊客', '')) + '</div><div class="v">' + (r.byCamp[c.name] || 0) + ' 組</div></div>'; }).join('');
@@ -3300,7 +3308,7 @@
       h += '<div class="card visible"><div class="section-title">📋　本月活動明細</div>' +
         (r.list.length ? r.list.map(function (x) { return actItemHtml_(x); }).join('') : '<div class="empty">這個月還沒有活動成交（財務拆帳匯入後會更新）。</div>') + '</div>';
       box.innerHTML = h;
-      try { perfGroup_('mine'); } catch (e) {}
+      actGroupShow_(true);
     }
     // 主管
     let actTeam = null, actOpen = {}, actArgs = null;
@@ -3308,6 +3316,7 @@
       actArgs = { month: month, scope: scope };
       api().withSuccessHandler(function (r) { actTeam = r; renderActTeam_(); }).withFailureHandler(function () {
         const b = document.getElementById('actTeamCard'); if (b) b.innerHTML = '';
+        actGroupShow_(false);
       }).getActTeam(actArgs);
     }
     function actToggle_(n) { actOpen[n] = !actOpen[n]; renderActTeam_(); }
@@ -3315,7 +3324,7 @@
       const box = document.getElementById('actTeamCard');
       if (!box) return;
       const r = actTeam;
-      if (!r || !r.on) { box.innerHTML = ''; try { perfGroup_('team'); } catch (e) {} return; }
+      if (!r || !r.on) { box.innerHTML = ''; actGroupShow_(false); return; }
       const pend = r.pending.filter(function (x) { return !x.done; });
       let h = '<div class="card visible"><div class="section-title">🎯　活動組數（' + Number(r.month.slice(5)) + ' 月）' +
         (pend.length ? '<span class="count-pill red">待確認 ' + pend.length + '</span>' : '') + '</div>' +
@@ -3350,7 +3359,7 @@
           }).join('') + '</div>';
       }
       box.innerHTML = h;
-      try { perfGroup_('team'); } catch (e) {}
+      actGroupShow_(true);
     }
     function resolveAct_(i, undo) {
       const x = actTeam.pending[i];
@@ -5352,7 +5361,7 @@
       if (!nav || !document.body.classList.contains('ui2')) { if (box.parentNode) box.parentNode.removeChild(box); return; }
       const btn = document.getElementById(tabBtn === 'perf' ? 'tabPerf' : 'tabAdmin');
       if (btn.nextElementSibling !== box) btn.insertAdjacentElement('afterend', box);
-      box.innerHTML = Array.prototype.map.call(nav.querySelectorAll('button'), function (b) {
+      box.innerHTML = Array.prototype.filter.call(nav.querySelectorAll('button'), function (b) { return b.style.display !== 'none'; }).map(function (b) {
         let badge = '';
         if (tabBtn === 'perf') {
           const w = document.getElementById('pg_' + b.dataset.k), t = w && w.querySelector('.pg-badge');
@@ -5565,6 +5574,7 @@
       perfGroup_('team');
       if (document.getElementById('mkBox')) { renderMkCtl_(); document.getElementById('mkBox').innerHTML = '<div class="empty">選好區間後按「查詢」。</div>'; }
       if (d.isCurrent) loadCareProg_(d.scope || '');
+      actGroupShow_(false);
       if (!d.deptHead) loadActTeam_(d.monthKey, d.scope || '');
       if (d.deptHead) { if (perfUser.consumeOn) loadConsumeTeam_(d.monthKey, d.scope || ''); return; }
       loadDaily_('');
@@ -6189,6 +6199,7 @@
       document.getElementById('perfBody').innerHTML = html;
       perfGroup_('mine');
       if (perfUser.consumeOn) loadConsumeMine_(d.name);
+      actGroupShow_(false);
       loadActMine_(d.name);
     }
 
