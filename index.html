@@ -1029,7 +1029,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v57.4<span id="verNote" style="display:none;">（猛健樂改算消耗：看接待、針頭不算、美容師暫不算、只有護理師放未設定）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v58.0<span id="verNote" style="display:none;">（新增活動組數：新春、回娘家；財務拆帳多存總額）</span></div>
   </div>
 
   <script>
@@ -1049,7 +1049,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v57.4';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v58.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -2470,6 +2470,7 @@
         '<label>開放日期</label><input type="date" id="uiOpenDate" value="' + esc(d.uiOpen || '2027-01-01') + '">' +
         '<button type="button" class="add-item-btn" id="uiOpenBtn" onclick="saveUiOpen_()">儲存開放日期</button></div>';
       // 🎯 目標設定（只有管理員能改，所以放在系統管理）
+      html += '<div class="card visible"><div class="section-title">🎯　活動組數設定</div><div id="actCfgBox"><div class="empty">讀取中...</div></div></div>';
       html += '<div class="card visible" id="clinicTargetCard"><div class="section-title">🏥　診所業績目標</div><div class="empty">載入中...</div></div>';
       html += targetCardHtml();
 
@@ -2487,6 +2488,7 @@
       renderStageEdit_();
       loadKnifeVis_();
       loadConsumeInfo_();
+      loadActCfg_();
       loadClinicTargets_(localDateStr().slice(0, 7));
       loadTargets();
       if (adminTempNotice) {
@@ -2536,7 +2538,7 @@
     const ADMIN_GROUPS = [
       { k: 'imp', t: '📥 匯入報表（常用）', s: '📥 匯入', items: [] },
       { k: 'todo', t: '✅ 待處理／核對', s: '✅ 待處理', items: ['拆帳待處理', '課程剩餘量差異', '疑似重複', '修正消費紀錄', '補建顧客資料', '舊評論對應顧客'] },
-      { k: 'tgt', t: '🎯 目標設定', s: '🎯 目標', items: ['診所業績目標', '設定業績目標'] },
+      { k: 'tgt', t: '🎯 目標設定', s: '🎯 目標', items: ['診所業績目標', '設定業績目標', '活動組數設定'] },
       { k: 'set', t: '⚙️ 設定', s: '⚙️ 設定', items: ['人員管理', '診所設定', '公休與國定假日', '部門設定', '療程細項', '療程大類', '關懷提醒設定', '非個人業績名稱', '測試顧客', '手術紀錄顯示設定', '消耗設定', '新版面', 'RFM'] },
       { k: 'sys', t: '📊 系統狀況', s: '📊 系統', items: ['人員上線狀況', '試算表容量', '年度封存', '操作紀錄'] },
       { k: 'rare', t: '🗂️ 不常用的匯入', s: '🗂️ 不常用', items: [], rare: true }
@@ -3248,6 +3250,173 @@
         .importConsume(csReq_(false));
     }
 
+
+    // ==================== 🎯 活動組數 ====================
+    const ACT_ZONE = { below: ['🔴', '-1千', 'below'], safe: ['🟢', '安全：不加不扣', 'safe'], hiShort: ['🟢', '組數到了，組數業績未滿', 'safe'], above: ['🏆', '+2千', 'above'] };
+    function actZoneTag_(z, hiAmt) {
+      const t = ACT_ZONE[z];
+      if (!t) return '';
+      const c = { below: ['#F6DDD7', '#A8442F'], safe: ['#E3ECDD', '#4C6142'], above: ['#FFF1CC', '#8A6A2F'] }[t[2]];
+      return '<span style="display:inline-block; font-size:12.5px; font-weight:800; border-radius:999px; padding:3px 10px; background:' + c[0] + '; color:' + c[1] + ';">' +
+        t[0] + ' ' + t[1] + (z === 'hiShort' ? ' ' + (hiAmt / 10000) + ' 萬' : '') + '</span>';
+    }
+    function actCampTag_(name) {
+      const rj = /回娘家/.test(name);
+      return '<span style="display:inline-block; font-size:11.5px; font-weight:800; border-radius:999px; padding:1px 8px; margin-left:4px; background:' + (rj ? '#EEF4F8; color:#3E5A6E' : '#FFF1CC; color:#8A6A2F') + ';">' + esc(name.replace(/活動$/, '').replace('電音波舊客', '')) + '</span>';
+    }
+    function actItemHtml_(x, withStaff) {
+      return '<div class="row-item" style="padding:8px 0;"><div><b>' + esc(x.day.slice(5).replace('-', '/')) + '　' + (withStaff ? esc(withStaff) + ' → ' : '') + esc(x.cust || '（未填姓名）') + '</b>' + actCampTag_(x.camp) + '</div>' +
+        '<div class="row-meta">' + esc(x.plan) + '　' + money(Math.abs(x.value) / Math.abs(x.k || 1)) + '　<b>' + (x.k < 0 ? '退費 ' : '') + '×' + Math.abs(x.k) + ' 組</b>' + (x.deposit ? '（訂金單）' : '') +
+        (x.how !== '自動' ? '　✍️ ' + esc(x.how) : '') +
+        (x.lines.length > 1 || /回娘家/.test(x.camp) ? '<br>拆帳：' + x.lines.map(function (l) { return esc(l.item) + ' ' + Number(l.total).toLocaleString(); }).join('＋') : '') + '</div></div>';
+    }
+    // 個人
+    function loadActMine_(name) {
+      api().withSuccessHandler(function (r) { renderActMine_(r); }).withFailureHandler(function () {
+        const b = document.getElementById('actMineCard'); if (b) b.innerHTML = '';
+      }).getActMine({ name: name });
+    }
+    function renderActMine_(r) {
+      const box = document.getElementById('actMineCard');
+      if (!box) return;
+      if (!r || !r.on) { box.innerHTML = ''; try { perfGroup_('mine'); } catch (e) {} return; }
+      const pct = Math.min(r.n / (r.hi * 1.25) * 100, 100), lo = r.lo / (r.hi * 1.25) * 100, hi = 80;
+      const needN = Math.max(r.hi - r.n, 0), needAmt = Math.max(r.hiAmt - r.amt, 0);
+      const camps = r.camps.map(function (c) { return '<div><div class="l">' + esc(c.name.replace('電音波舊客', '')) + '</div><div class="v">' + (r.byCamp[c.name] || 0) + ' 組</div></div>'; }).join('');
+      let h = '<div class="card visible hero"><div class="label">🎯 ' + Number(r.month.slice(5)) + ' 月活動組數</div>' +
+        '<div class="big">' + r.n + ' 組</div>' +
+        '<div class="hm" style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0 4px;">' +
+          '<div><div class="l">組數業績</div><div class="v">' + money(r.amt) + '</div></div>' +
+          '<div><div class="l">距離 ' + r.hi + ' 組</div><div class="v">' + (needN ? '還差 ' + needN + ' 組' : '已達成 ✓') + '</div></div>' + camps + '</div>' +
+        '<div style="position:relative; height:10px; border-radius:5px; background:rgba(255,255,255,0.22); margin:24px 0 26px;">' +
+          '<div style="position:absolute; left:0; top:0; bottom:0; width:' + pct + '%; border-radius:5px; background:linear-gradient(90deg,#E6CB93,#CDAA6A);"></div>' +
+          '<div style="position:absolute; left:' + lo + '%; top:-6px; bottom:-6px; width:2px; background:#FFF8EC;"><span style="position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:11.5px; white-space:nowrap;">' + r.lo + ' 組（-1千）</span></div>' +
+          '<div style="position:absolute; left:' + hi + '%; top:-6px; bottom:-6px; width:2px; background:#FFF8EC;"><span style="position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:11.5px; white-space:nowrap;">' + r.hi + ' 組（+2千）</span></div></div>' +
+        '<div style="margin-bottom:6px;">' + actZoneTag_(r.zone, r.hiAmt) + '</div>' +
+        '<div class="hint" style="color:inherit; opacity:0.88;">' +
+          (r.zone === 'above' ? '🎉 已經拿到 +2千！' : '要拿 +2千：' + (needN ? '再 <b>' + needN + ' 組</b>' : '組數已達成') + (needAmt ? '，組數業績再 <b>' + money(needAmt) + '</b>（要滿 ' + (r.hiAmt / 10000) + ' 萬）' : '，組數業績也達標') + '<br>') +
+          '只算訂金／全額，尾款不重複算；以財務拆帳為準' + (r.lastFin ? '（拆帳匯入到 ' + esc(r.lastFin.slice(5).replace('-', '/')) + '）' : '') +
+          (r.pending ? '<br>⚠️ 有 ' + r.pending + ' 筆金額對不上方案，等主管確認後才會算進來' : '') + '</div></div>';
+      h += '<div class="card visible"><div class="section-title">📋　本月活動明細</div>' +
+        (r.list.length ? r.list.map(function (x) { return actItemHtml_(x); }).join('') : '<div class="empty">這個月還沒有活動成交（財務拆帳匯入後會更新）。</div>') + '</div>';
+      box.innerHTML = h;
+      try { perfGroup_('mine'); } catch (e) {}
+    }
+    // 主管
+    let actTeam = null, actOpen = {}, actArgs = null;
+    function loadActTeam_(month, scope) {
+      actArgs = { month: month, scope: scope };
+      api().withSuccessHandler(function (r) { actTeam = r; renderActTeam_(); }).withFailureHandler(function () {
+        const b = document.getElementById('actTeamCard'); if (b) b.innerHTML = '';
+      }).getActTeam(actArgs);
+    }
+    function actToggle_(n) { actOpen[n] = !actOpen[n]; renderActTeam_(); }
+    function renderActTeam_() {
+      const box = document.getElementById('actTeamCard');
+      if (!box) return;
+      const r = actTeam;
+      if (!r || !r.on) { box.innerHTML = ''; try { perfGroup_('team'); } catch (e) {} return; }
+      const pend = r.pending.filter(function (x) { return !x.done; });
+      let h = '<div class="card visible"><div class="section-title">🎯　活動組數（' + Number(r.month.slice(5)) + ' 月）' +
+        (pend.length ? '<span class="count-pill red">待確認 ' + pend.length + '</span>' : '') + '</div>' +
+        '<div class="hint" style="margin-top:0;">活動：' + r.camps.map(function (c) { return esc(c.name) + '（' + c.from.slice(5).replace('-', '/') + '～' + c.to.slice(5).replace('-', '/') + '）'; }).join('、') +
+        '。' + r.lo + ' 組以下 -1千；' + r.hi + ' 組以上＋組數業績 ' + (r.hiAmt / 10000) + ' 萬 +2千。以財務拆帳為準' + (r.lastFin ? '（匯入到 ' + esc(r.lastFin.slice(5).replace('-', '/')) + '）' : '') + '。點人員看明細。</div>' +
+        '<table style="width:100%; border-collapse:collapse; font-size:14px; margin-top:6px;"><thead><tr style="background:#F4EDE1; color:#6E5D49;">' +
+        '<th style="text-align:left; padding:8px;">諮詢師</th><th style="padding:8px;">組數</th><th style="padding:8px; min-width:110px;">進度</th><th style="padding:8px;">組數業績</th><th style="text-align:left; padding:8px;">狀態</th></tr></thead><tbody>' +
+        (r.people.length ? r.people.map(function (p) {
+          const w = Math.min(p.n / r.hi * 100, 100);
+          let row = '<tr style="cursor:pointer; border-bottom:1px solid #F3ECE1;' + (p.zone === 'below' ? ' background:#FCF1EE;' : '') + '" data-n="' + esc(p.name) + '" onclick="actToggle_(this.dataset.n)">' +
+            '<td style="padding:9px 8px;"><b>' + esc(p.name) + '</b>' + (p.left ? LEFT_TAG : '') + ' <span class="row-meta">' + (actOpen[p.name] ? '▾' : '▸') + '</span>' +
+              (p.pending ? '<div class="row-meta" style="color:#A8442F;">⚠️ 待確認 ' + p.pending + '</div>' : '') + '</td>' +
+            '<td style="text-align:center;" class="num">' + p.n + '</td>' +
+            '<td><div class="pbar" style="margin:4px 0;"><i style="width:' + w + '%"></i></div><div class="row-meta" style="text-align:right;">' + (p.n >= r.hi ? r.hi + ' 組 ✓' : p.n <= r.lo ? r.lo + ' 組以下' : '還差 ' + (r.hi - p.n) + ' 組') + '</div></td>' +
+            '<td style="text-align:right;" class="num">' + money(p.amt) + '</td><td style="padding-left:8px;">' + actZoneTag_(p.zone, r.hiAmt) + '</td></tr>';
+          if (actOpen[p.name]) row += '<tr><td colspan="5" style="padding:2px 10px 8px; background:#FBF8F2;">' +
+            (p.list.length ? p.list.map(function (x) { return actItemHtml_(x); }).join('') : '<div class="row-meta" style="padding:6px 0;">這個月還沒有活動成交。</div>') + '</td></tr>';
+          return row;
+        }).join('') : '<tr><td colspan="5" class="row-meta" style="padding:10px;">這個範圍沒有諮詢師。</td></tr>') + '</tbody></table></div>';
+      if (r.pending.length) {
+        h += '<div class="card visible"><div class="section-title">⚠️　活動待確認（金額湊不成方案）</div>' +
+          '<div class="hint" style="margin-top:0;">選「算幾組」和方案後按確定；不算就填 0。確認過的會記下來，之後重新匯入也會沿用。</div>' +
+          r.pending.map(function (x, i) {
+            const opts = '<option value="">（選方案）</option>' + x.plans.map(function (p) { return '<option value="' + esc(p.name) + '" data-price="' + p.price + '"' + (x.plan === p.name ? ' selected' : '') + '>' + esc(p.name) + '　$' + p.price.toLocaleString() + '</option>'; }).join('');
+            return '<div class="row-item" style="padding:10px 0;' + (x.done ? ' opacity:0.65;' : '') + '"><div><b>' + esc(x.day.slice(5).replace('-', '/')) + '　' + esc(x.staff) + ' → ' + esc(x.cust || '') + '</b>' + actCampTag_(x.camp) +
+              (x.done ? '　<span class="row-meta">✅ 已確認 ' + x.count + ' 組' + (x.plan ? '（' + esc(x.plan) + '）' : '') + '</span>' : '') + '</div>' +
+              '<div class="row-meta">' + x.lines.map(function (l) { return esc(l.item) + ' $' + Number(l.total).toLocaleString(); }).join('＋') + '<br>' + esc(x.reason) + '</div>' +
+              (r.canResolve ? '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px;">算 <input type="number" id="actCnt' + i + '" min="0" max="20" value="' + (x.done ? x.count : (x.suggest || 1)) + '" style="width:64px; padding:6px;"> 組 ' +
+                '<select id="actPlan' + i + '" style="max-width:240px; padding:6px;">' + opts + '</select>' +
+                '<button type="button" class="link-btn" onclick="resolveAct_(' + i + ')">確定</button>' +
+                (x.done ? '<button type="button" class="link-btn" onclick="resolveAct_(' + i + ', true)">取消確認</button>' : '') + '</div>' : '') + '</div>';
+          }).join('') + '</div>';
+      }
+      box.innerHTML = h;
+      try { perfGroup_('team'); } catch (e) {}
+    }
+    function resolveAct_(i, undo) {
+      const x = actTeam.pending[i];
+      const cnt = undo ? '' : document.getElementById('actCnt' + i).value;
+      const sel = document.getElementById('actPlan' + i);
+      const opt = sel && sel.selectedOptions[0];
+      const plan = undo ? '' : (sel ? sel.value : '');
+      const price = opt && opt.dataset.price ? Number(opt.dataset.price) : 0;
+      if (!undo && Number(cnt) > 0 && !plan) { showToast('請選擇是哪個方案'); return; }
+      api().withSuccessHandler(function (r) { actTeam = r; renderActTeam_(); perfStale = true; showToast(undo ? '已取消確認' : '✅ 已確認'); })
+        .withFailureHandler(function (err) { showToast(err.message); })
+        .resolveAct({ key: x.key, count: cnt, plan: plan, value: price * Number(cnt || 0), cust: x.cust, month: actArgs.month, scope: actArgs.scope });
+    }
+    // 管理員：活動設定
+    let actCfg = null;
+    function loadActCfg_() {
+      const box = document.getElementById('actCfgBox');
+      if (!box) return;
+      api().withSuccessHandler(function (r) { actCfg = r; renderActCfg_(); }).withFailureHandler(function (err) { box.innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; }).getActConfig();
+    }
+    function actSet_(path, v) {
+      const ks = path.split('.');
+      let o = actCfg;
+      for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
+      o[ks[ks.length - 1]] = v;
+    }
+    function renderActCfg_() {
+      const box = document.getElementById('actCfgBox');
+      if (!box || !actCfg) return;
+      const c = actCfg;
+      const inp = function (path, val, w, type) { return '<input' + (type ? ' type="' + type + '"' : '') + ' value="' + esc(val == null ? '' : val) + '" style="width:' + (w || 120) + 'px; padding:6px;" onchange="actSet_(\'' + path + '\', this.value)">'; };
+      let h = '<div class="hint" style="margin-top:0;">只算諮詢部。資料以財務拆帳為準：同一位諮詢師、同一位顧客、同一天的活動品項，用「總額」對照下面的價目表算組數（2 倍＝2 組）；對不上的會列在主管畫面的「待確認」。</div>' +
+        '<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:6px 0 10px;"><b>標準</b>' +
+        inp('lo', c.lo, 60, 'number') + ' 組以下 -1千　' + inp('hi', c.hi, 60, 'number') + ' 組以上＋組數業績 ' + inp('hiAmt', c.hiAmt, 100, 'number') + ' 元 +2千</div>';
+      c.campaigns.forEach(function (cp, ci) {
+        const P = 'campaigns.' + ci + '.';
+        h += '<div style="border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; background:#FFFDF9;">' +
+          '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><b>' + (cp.type === 'anchor' ? '🏠' : '🎉') + '</b>' + inp(P + 'name', cp.name, 170) +
+          inp(P + 'from', cp.from, 140, 'date') + '～' + inp(P + 'to', cp.to, 140, 'date') +
+          '<button type="button" class="link-btn" onclick="if(confirm(\'刪除「' + esc(cp.name) + '」？\')){actCfg.campaigns.splice(' + ci + ',1); renderActCfg_();}">刪除活動</button></div>' +
+          (cp.type === 'anchor'
+            ? '<div class="row-meta" style="margin:6px 0;">認法：品項有 ' + inp(P + 'anchorKw', cp.anchorKw, 80) + ' 而且拆帳總額是 <input value="' + esc((cp.anchorAmts || []).join(', ')) + '" style="width:150px; padding:6px;" onchange="actSet_(\'' + P + 'anchorAmts\', this.value.split(/[,，、\\s]+/).map(Number).filter(Boolean))">（帳上不會寫活動名稱）</div>'
+            : '<div class="row-meta" style="margin:6px 0;">認法：項目(大)有「' + esc(c.bigKw || '活動') + '」＋項目(小)開頭是 ' + inp(P + 'prefix', cp.prefix, 90) + '</div>') +
+          '<table style="width:100%; border-collapse:collapse; font-size:13.5px;"><thead><tr style="background:#F4EDE1; color:#6E5D49;"><th style="text-align:left; padding:6px;">方案</th><th style="padding:6px;">定價</th><th style="padding:6px;">其他價（升級）</th><th style="padding:6px;">算組數</th><th></th></tr></thead><tbody>' +
+          cp.plans.map(function (pl, pi) {
+            const Q = P + 'plans.' + pi + '.';
+            return '<tr style="border-bottom:1px solid #F3ECE1;"><td style="padding:4px;">' + inp(Q + 'name', pl.name, 230) + '</td><td style="text-align:center;">' + inp(Q + 'price', pl.price, 90, 'number') + '</td>' +
+              '<td style="text-align:center;"><input value="' + esc((pl.alt || []).join(', ')) + '" style="width:90px; padding:6px;" onchange="actSet_(\'' + Q + 'alt\', this.value.split(/[,，、\\s]+/).map(Number).filter(Boolean))"></td>' +
+              '<td style="text-align:center;"><input type="checkbox"' + (pl.count !== false ? ' checked' : '') + ' onchange="actSet_(\'' + Q + 'count\', this.checked)"></td>' +
+              '<td><button type="button" class="link-btn" onclick="actCfg.campaigns[' + ci + '].plans.splice(' + pi + ',1); renderActCfg_();">刪</button></td></tr>';
+          }).join('') + '</tbody></table>' +
+          '<button type="button" class="link-btn" onclick="actCfg.campaigns[' + ci + '].plans.push({name:\'\',price:\'\',alt:[],count:true}); renderActCfg_();">＋ 新增方案</button></div>';
+      });
+      h += '<div style="display:flex; gap:12px; flex-wrap:wrap;"><button type="button" class="link-btn" onclick="actCfg.campaigns.push({name:\'新活動\',type:\'prefix\',prefix:\'\',from:\'\',to:\'\',plans:[]}); renderActCfg_();">＋ 新增前綴型活動（帳上有寫活動名稱）</button>' +
+        '<button type="button" class="link-btn" onclick="actCfg.campaigns.push({name:\'新活動\',type:\'anchor\',anchorKw:\'\',anchorAmts:[],from:\'\',to:\'\',plans:[]}); renderActCfg_();">＋ 新增拆帳金額型活動</button></div>' +
+        '<button type="button" class="add-item-btn" id="actCfgBtn" onclick="saveActCfg_()">儲存活動設定</button>';
+      box.innerHTML = h;
+    }
+    function saveActCfg_() {
+      const b = document.getElementById('actCfgBtn');
+      b.disabled = true; b.textContent = '儲存中...';
+      api().withSuccessHandler(function (r) { actCfg = r; renderActCfg_(); perfStale = true; showToast('✅ 活動設定已儲存'); })
+        .withFailureHandler(function (err) { b.disabled = false; b.textContent = '儲存活動設定'; showToast(err.message); })
+        .saveActConfig(actCfg);
+    }
+
     // ---------- 💉 管理員：消耗設定（不算消耗的項目、開放日期） ----------
     function loadConsumeInfo_() {
       const box = document.getElementById('csSetBox');
@@ -3356,7 +3525,7 @@
                 return -1;
               };
               const c = { date: col('付款日期'), name: col('顧客'), staff: col('諮詢師', '銷售人員'), big: col('項目(大)'), mid: col('項目(中)'),
-                small: col('項目(小)'), amount: col('收款金額'), pay: col('付款'), note: col('備註') };
+                small: col('項目(小)'), amount: col('收款金額'), pay: col('付款'), note: col('備註'), qty: col('量'), total: col('總額') };
               const rows = [];
               for (let i = hi + 1; i < aoa.length; i++) {
                 const r = aoa[i];
@@ -3364,7 +3533,8 @@
                 const dk = cellDay_(c.date >= 0 ? r[c.date] : '');
                 if (!dk || !g('name')) continue;
                 rows.push({ date: dk, name: g('name'), staffRaw: g('staff'), big: g('big'), mid: g('mid'), small: g('small'),
-                  amount: g('amount').replace(/[^\d.\-]/g, ''), pay: g('pay'), note: g('note') });
+                  amount: g('amount').replace(/[^\d.\-]/g, ''), pay: g('pay'), note: g('note'),
+                  qty: g('qty').replace(/[^\d.\-]/g, ''), total: g('total').replace(/[^\d.\-]/g, '') });
               }
               if (rows.length) fiSheets.push({ tab: tab, branch: clinicFromTab_(tab), rows: rows });
             });
@@ -5384,6 +5554,7 @@
         }).join('') : '<div class="empty">這個月還沒有業績資料。</div>') + '</div>' +
         (perfUser.consumeOn ? '<div id="csExtraRows"></div>' : '') + '</div>';
 
+      if (!d.deptHead) html += '<div id="actTeamCard"></div>';
       if (d.isCurrent) html += '<div id="careProgCard"><div class="card visible"><div class="section-title">🎂　關懷進度（壽星／沉睡客）</div><div class="empty">載入中...</div></div></div>';
       // 部門主管只看業績和達成：不顯示課程統計、承接、待承接、目標設定
       if (!d.deptHead) {
@@ -5394,6 +5565,7 @@
       perfGroup_('team');
       if (document.getElementById('mkBox')) { renderMkCtl_(); document.getElementById('mkBox').innerHTML = '<div class="empty">選好區間後按「查詢」。</div>'; }
       if (d.isCurrent) loadCareProg_(d.scope || '');
+      if (!d.deptHead) loadActTeam_(d.monthKey, d.scope || '');
       if (d.deptHead) { if (perfUser.consumeOn) loadConsumeTeam_(d.monthKey, d.scope || ''); return; }
       loadDaily_('');
       loadTakeoverCards_();
@@ -6004,6 +6176,8 @@
           '</details></div>';
       }
 
+      // 🎯 活動組數（諮詢部；沒有活動的月份會自動拿掉）
+      html += '<div id="actMineCard"></div>';
       // 💉 非手術消耗
       if (perfUser.consumeOn) html += '<div id="consumeMineCard"><div class="card visible"><div class="section-title">💉　本月消耗（非手術）</div><div class="empty">載入中...</div></div></div>';
 
@@ -6015,6 +6189,7 @@
       document.getElementById('perfBody').innerHTML = html;
       perfGroup_('mine');
       if (perfUser.consumeOn) loadConsumeMine_(d.name);
+      loadActMine_(d.name);
     }
 
     // ---------- 業績畫面：分區收合（最上面的總覽固定不收） ----------
@@ -6023,12 +6198,14 @@
       mine: [
         { k: 'cust', t: '📋 顧客經營', s: '📋 顧客', items: ['我的關懷待辦', '我的顧客', '#reviewCard'] },
         { k: 'detail', t: '💰 業績明細', s: '💰 明細', items: ['新客／舊客業績', '本月每日業績', '#dealCard', '我的收款方式', '店內貢獻度', '張拆帳單', '我的業績異動'] },
+        { k: 'act', t: '🎯 活動組數', s: '🎯 活動', items: ['#actMineCard'] },
         { k: 'cons', t: '💉 非手術消耗', s: '💉 消耗', items: ['#consumeMineCard'] },
         { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] }
       ],
       team: [
         { k: 'today', t: '📅 今日與進度', s: '📅 今日', items: ['#trendCard', '#dailyCard', '本月進度'] },
         { k: 'people', t: '👥 人員', s: '👥 人員', items: ['諮詢師業績'] },
+        { k: 'act', t: '🎯 活動組數', s: '🎯 活動', items: ['#actTeamCard'] },
         { k: 'ana', t: '💰 業績分析', s: '💰 分析', items: ['各診所', '療程類別業績', '品項銷售', '付款結構', '#reviewIssueCard', 'Google 評論進度'] },
         { k: 'cons', t: '💉 非手術消耗', s: '💉 消耗', items: ['#consumeTeamCard'] },
         { k: 'todo', t: '🧩 待處理', s: '🧩 待處理', items: ['#careProgCard', '對帳', '業績異動', '#unassignedCard', '#takeoverCard', '#splitPayCard', '#courseSumCard'] },
