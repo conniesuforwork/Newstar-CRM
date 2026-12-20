@@ -656,6 +656,146 @@
     body.ui2 .st-table tr.click:hover td { background: #FBF7F0; }
     body.ui2 .side-sub .si { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; margin-right: 8px; opacity: .85; }
     body.ui2 .side-sub .sb { background: #A9523C; }
+      /* ==================== 🎨 v59.2：總覽頂端精簡、主卡放大、內頁區塊精緻化 ==================== */
+    .tt-title, .tt-br { display: none; }
+    body.ui2 .team-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-bottom: 20px; }
+    body.ui2 .team-top .tt-title { display: block; order: 1; flex: 1 1 auto; min-width: 0; }
+    body.ui2 .tt-title h2 { font-size: 24px; font-weight: 700; color: #1C1A18; margin: 0; letter-spacing: .5px; }
+    body.ui2 .tt-sub { color: #857C72; margin-top: 6px; font-size: 13px; }
+    body.ui2 .team-top .perf-seg { order: 2; margin: 0 !important; }
+    body.ui2 .team-top .tt-br { display: block; order: 3; flex-basis: 100%; height: 0; }
+    body.ui2 .team-top .perf-head { display: contents; }
+    body.ui2 .team-top .perf-head > span { order: 4; }
+    body.ui2 .team-top .perf-head .ph-time { display: none; }
+    body.ui2 .team-top .perf-head .link-btn { order: 6; font-size: 13px; margin: 0; }
+    body.ui2 .team-top .tt-filter { order: 5; background: none; border: none; box-shadow: none; padding: 0; margin: 0; }
+    body.ui2 .team-top .tt-filter .row-2 { display: flex; gap: 10px; align-items: center; }
+    body.ui2 .team-top .tt-filter label, body.ui2 .team-top .tt-filter .hint { display: none; }
+    body.ui2 .team-top .tt-filter .row-2 > div > div { padding: 0 !important; font-size: 13px; color: #857C72; }
+    body.ui2 .team-top select, body.ui2 .team-top input[type="month"] { height: 36px; min-height: 0; padding: 0 30px 0 12px; font-size: 14px; border-radius: 9px; width: auto; min-width: 130px;
+      background-color: #fff; border: 1px solid #E6E0D8; color: #3A3128; margin: 0; }
+    body.ui2 .team-top input[type="month"] { padding-right: 10px; }
+    body.ui2 .team-top .back-me { order: 7; width: auto; margin: 0 0 0 auto !important; padding: 7px 14px; font-size: 13px; border-radius: 9px; }
+    body.ui2 .team-top .done-bar { order: 8; flex-basis: 100%; margin: 0; }
+    body.ui2 .team-top .perf-seg .mini-btn { padding: 8px 15px; font-size: 13.5px; }
+    /* 數字卡：跟示意圖一樣用無襯線粗體、主卡放大 */
+    body.ui2 .kt .kv { font-family: inherit; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+    body.ui2 .k4 > .kt:first-child .kv { font-size: 30px; }
+    @media (min-width: 1024px) {
+      body.ui2 .k4.ui2-only { grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+      body.ui2 .k4 .kt { padding: 20px 22px; border-radius: 14px; }
+      body.ui2 .k4 .kt .kv { font-size: 27px; margin: 8px 0 10px; }
+      body.ui2 .k4 > .kt:first-child .kv { font-size: 36px; }
+      body.ui2 .k4 .kt .kl { font-size: 13px; }
+      body.ui2 .k4 .kt .ks { font-size: 12.5px; }
+    }
+    /* 內頁：小數字框、分組標題、虛線框都改乾淨的細框 */
+    body.ui2 .kpi-grid { gap: 14px; }
+    body.ui2 .kpi { background: #fff; border: 1px solid #ECE6DE; border-radius: 12px; padding: 16px 18px; }
+    body.ui2 .kpi .k-label { font-size: 13px; font-weight: 600; color: #857C72; }
+    body.ui2 .kpi .k-value { font-size: 24px; font-weight: 700; color: #1C1A18; letter-spacing: -.3px; font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
+    body.ui2 .kpi .k-sub { font-size: 13px; color: #857C72; line-height: 1.6; }
+    body.ui2 .ag-head { background: transparent !important; color: #1C1A18; font-size: 18px; font-weight: 700; padding: 18px 2px 10px; border-radius: 0; border-bottom: 1px solid #E9E2D7; }
+    body.ui2 .ag-head > span:first-child::before { content: ""; display: inline-block; width: 3px; height: 16px; border-radius: 2px; margin-right: 10px; vertical-align: -2px;
+      background: linear-gradient(180deg, #E2C48A, #9C7A4E); }
+    body.ui2 .ag-head .ag-n { color: #A89D90; font-weight: 500; font-size: 12.5px; }
+    body.ui2 .ag-body { padding-top: 14px; }
+    body.ui2 .sub-panel { background: #fff; border: 1px solid #ECE6DE; border-radius: 12px; }
+    body.ui2 .item-block { border-top-style: solid; border-top-color: #F0EBE4; }
+    body.ui2 .cs-day { background: #FAF7F2 !important; border: 1px solid #ECE6DE; }
+    body.ui2 .count-pill { background: #F4EDE1; color: #6B5440; }
+    body.ui2 .section-title { font-size: 16px; }
+    body.ui2 .row-meta, body.ui2 .hint { color: #857C72; }
+    @media (max-width: 1023px) {
+      body.ui2 .k4 > .kt:first-child { grid-column: 1 / -1; padding: 18px 20px; }
+      body.ui2 .k4 > .kt:first-child .kv { font-size: 32px; }
+      body.ui2 .team-top .back-me { margin-left: 0 !important; }
+    }
+    /* 深色主卡（.hero）：要蓋過一般白卡 */
+    body.ui2 .card.hero { color: #E9DCC6; border: 1px solid rgba(201, 166, 107, .35);
+      background: radial-gradient(120% 120% at 100% 0%, rgba(201, 166, 107, .28), transparent 55%), linear-gradient(135deg, #0F0C0A 0%, #221A13 55%, #3B2C1E 100%); }
+    /* 標題列：emoji 收起後不留空位、不把文字擠到中間 */
+    body.ui2 .section-title > .emo, body.ui2 .ag-head .emo, body.ui2 .group-title > .emo { display: none !important; }
+    body.ui2 .section-title { gap: 8px; }
+    /* 所有表格表頭統一淡色 */
+    body.ui2 thead tr { background: #FAF7F2 !important; color: #968C80 !important; }
+    body.ui2 thead th { font-weight: 600; font-size: 12.5px; border-bottom: 1px solid #F0EBE4; }
+    body.ui2 tbody td { border-bottom-color: #F5F1EC; }
+    /* 輸入框、下拉選單縮小一點 */
+    @media (min-width: 1024px) {
+      body.ui2 input[type="text"], body.ui2 input[type="number"], body.ui2 input[type="date"], body.ui2 input[type="month"], body.ui2 input[type="email"],
+      body.ui2 input[type="tel"], body.ui2 input[type="password"], body.ui2 select, body.ui2 textarea { font-size: 15px; padding: 10px 14px; border-radius: 10px; border-color: #E6E0D8; background-color: #fff; }
+      body.ui2 label { font-size: 13.5px; color: #6B6157; font-weight: 600; }
+    }
+    /* 個人頁主卡 */
+    body.ui2 .hero .big { font-family: inherit; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; font-size: 40px; }
+    body.ui2 .hero .hm .v { font-family: inherit; font-weight: 700; }
+    body.ui2 .card.hero .fx-wave { opacity: .35; height: 40%; }
+    body.ui2 .hero .pace-box { background: rgba(255, 236, 200, .07) !important; border: 1px solid rgba(201, 166, 107, .3) !important; color: #E9DCC6 !important; }
+    body.ui2 .hero .pace-box b { color: #F1DCAE !important; }
+    body.ui2 .team-top .done-bar .link-btn { font-size: 13px; }
+    body.ui2 .progress { height: 6px !important; border-radius: 3px; }
+    body.ui2 .progress > div { border-radius: 3px; }
+    @media (max-width: 1023px) { body.ui2 .k4 > .kt:nth-child(4):last-child { grid-column: 1 / -1; } }
+    /* 手術紀錄：篩選列縮小、每台一張細框卡 */
+    body.ui2 #knifeCard select { height: 36px; padding: 0 30px 0 12px; font-size: 14px; border-radius: 9px; background-color: #fff; border: 1px solid #E6E0D8; min-width: 0; }
+    body.ui2 #knifeCard input[type="text"] { height: 40px; font-size: 14px; }
+    body.ui2 #knifeCard .row-item { border: 1px solid #F0EBE4; border-radius: 12px; padding: 12px 16px; margin: 8px 0; }
+    body.ui2 #knifeCard .row-item:hover { border-color: #E2D6C2; }
+    body.ui2 #knifeCard .sub-panel { background: #FAF7F2; border: none; }
+    /* 系統管理：各卡片間距、參數輸入框 */
+    body.ui2 #adminBody .card { padding: 22px 24px; }
+    body.ui2 #adminBody .sub-row { border-bottom: 1px solid #F5F1EC; padding: 8px 0; }
+    body.ui2 .dept-tag, body.ui2 .pay-tag { background: #F4EDE1; color: #6B5440; border: none; }
+    body.ui2 .side-sub .emo { display: none !important; }
+    /* ==================== 🎨 業績分析儀表板 ==================== */
+    #anaDash { display: none; }
+    body.ui2 .ad-sum { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 24px; align-items: end; padding: 26px 30px; border-radius: 14px; margin-bottom: 16px; color: #E9DCC6;
+      border: 1px solid rgba(201, 166, 107, .35); background: radial-gradient(120% 120% at 100% 0%, rgba(201, 166, 107, .28), transparent 55%), linear-gradient(135deg, #0F0C0A 0%, #221A13 55%, #3B2C1E 100%); }
+    body.ui2 .ad-sum .ad-l { color: #B7A78F; font-size: 13px; }
+    body.ui2 .ad-sum .up { color: #BFE3C9; } body.ui2 .ad-sum .down { color: #F6C2B4; }
+    body.ui2 .ad-big { font-size: 40px; font-weight: 700; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin: 4px 0;
+      background: linear-gradient(180deg, #FFF1D0 0%, #E2C48A 45%, #A9824F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    body.ui2 .ad-k { border-left: 1px solid rgba(201, 166, 107, .3); padding-left: 20px; }
+    body.ui2 .ad-v { font-size: 22px; font-weight: 700; color: #F1DCAE; margin: 4px 0; }
+    body.ui2 .ad-al-g { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+    body.ui2 .ad-al-i { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid #F5F1EC; }
+    body.ui2 .ad-al-i > i { flex: none; width: 0; height: 0; margin-top: 6px; border-left: 6px solid transparent; border-right: 6px solid transparent; }
+    body.ui2 .ad-al-i.a-dn > i { border-top: 9px solid #A9523C; }
+    body.ui2 .ad-al-i.a-up > i { border-bottom: 9px solid #3F7A5C; }
+    body.ui2 .ad-al-i.a-wn > i { width: 9px; height: 9px; border: none; border-radius: 50%; background: #C9962E; margin: 5px 1px 0; }
+    body.ui2 .ad-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    body.ui2 .ad-g2.ad-w { grid-template-columns: 1.1fr 1fr; }
+    body.ui2 .ad-g2 > .card { margin-bottom: 16px; }
+    body.ui2 .ad-store { display: flex; gap: 20px; align-items: center; }
+    body.ui2 .ad-num { font-size: 26px; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; margin: 4px 0; }
+    body.ui2 .ad-mini { display: flex; gap: 18px; margin-top: 10px; } body.ui2 .ad-mini span { display: block; font-size: 12px; color: #968C80; }
+    body.ui2 .ad-mini b { font-variant-numeric: tabular-nums; }
+    body.ui2 .ad-cat { display: flex; gap: 22px; align-items: center; }
+    body.ui2 .ad-donut { flex: none; }
+    body.ui2 .ad-leg { flex: 1; min-width: 0; }
+    body.ui2 .ad-li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F5F1EC; }
+    body.ui2 .ad-li > i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+    body.ui2 .ad-ln { flex: 1; min-width: 0; }
+    body.ui2 .ad-li b, body.ui2 .ad-tp b { font-variant-numeric: tabular-nums; text-align: right; min-width: 70px; }
+    body.ui2 .ad-pc { width: 44px; text-align: right; flex: none; }
+    body.ui2 .ad-stack { display: flex; height: 30px; border-radius: 8px; overflow: hidden; margin: 4px 0 12px; }
+    body.ui2 .ad-tp { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+    body.ui2 .ad-rk { width: 20px; font-weight: 700; color: #CFC7BC; } body.ui2 .ad-rk.g { color: #C9A66B; }
+    body.ui2 .ad-tn { width: 92px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.ui2 .bar-t { flex: 1; height: 6px; background: #F0EBE4; border-radius: 3px; position: relative; }
+    body.ui2 .bar-t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #2A2018, #8C6B43 70%, #C9A66B); }
+    body.ui2 .ad-rv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    body.ui2 .ad-rvi { display: flex; align-items: center; gap: 10px; border: 1px solid #F0EBE4; border-radius: 10px; padding: 8px 10px; }
+    @media (max-width: 1023px) {
+      body.ui2 .ad-sum { grid-template-columns: 1fr 1fr; padding: 20px; gap: 16px; }
+      body.ui2 .ad-sum > div:first-child { grid-column: 1 / -1; }
+      body.ui2 .ad-k { border-left: none; padding-left: 0; }
+      body.ui2 .ad-big { font-size: 32px; }
+      body.ui2 .ad-al-g, body.ui2 .ad-g2, body.ui2 .ad-g2.ad-w { grid-template-columns: 1fr; }
+      body.ui2 .ad-cat { flex-direction: column; }
+      body.ui2 .ad-store { gap: 14px; }
+    }
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1151,7 +1291,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.1<span id="verNote" style="display:none;">（新版面全頁改黑咖啡金、拿掉 emoji）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.2<span id="verNote" style="display:none;">（總覽頁頂端改精簡工具列、營收主卡放大）</span></div>
   </div>
 
   <script>
@@ -1171,7 +1311,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v59.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v59.2';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -3406,6 +3546,17 @@
         (x.lines.length > 1 || /回娘家/.test(x.camp) ? '<br>拆帳：' + x.lines.map(function (l) { return esc(l.item) + ' ' + Number(l.total).toLocaleString(); }).join('＋') : '') + '</div></div>';
     }
     // 「🎯 活動組數」那一區：有活動才顯示（不重新分組，只顯示／隱藏，避免分區重複）
+    // 本月還沒有活動：照樣顯示這一區，寫下一檔活動什麼時候開始
+    function actWaitHtml_(r) {
+      const d = function (x) { return x.replace(/-/g, '/'); };
+      const up = r.upcoming || [];
+      return '<div class="card visible"><div class="section-title">🎯　活動組數（' + Number(String(r.month || '').slice(5)) + ' 月）</div>' +
+        '<div class="empty" style="text-align:left;">這個月沒有進行中的活動，活動開始後會自動統計組數。</div>' +
+        (up.length ? '<div class="group-title">接下來的活動</div>' + up.map(function (c) {
+          return '<div class="sub-row" style="padding-left:0;"><span>' + esc(c.name) + '</span><span class="row-meta">' + d(c.from) + '～' + d(c.to) + '</span></div>';
+        }).join('') : '') +
+        (r.hi ? '<div class="hint">規則：' + r.lo + ' 組以下 -1千；' + r.hi + ' 組以上＋組數業績 ' + Math.round(r.hiAmt / 10000) + ' 萬 +2千。</div>' : '') + '</div>';
+    }
     function actGroupShow_(on) {
       const w = document.getElementById('pg_act');
       if (w) w.style.display = on ? '' : 'none';
@@ -3422,6 +3573,7 @@
     function renderActMine_(r) {
       const box = document.getElementById('actMineCard');
       if (!box) return;
+      if (r && !r.on && r.eligible) { box.innerHTML = actWaitHtml_(r); actGroupShow_(true); return; }
       if (!r || !r.on) { box.innerHTML = ''; actGroupShow_(false); return; }
       const pct = Math.min(r.n / (r.hi * 1.25) * 100, 100), lo = r.lo / (r.hi * 1.25) * 100, hi = 80;
       const needN = Math.max(r.hi - r.n, 0), needAmt = Math.max(r.hiAmt - r.amt, 0);
@@ -3459,6 +3611,7 @@
       const box = document.getElementById('actTeamCard');
       if (!box) return;
       const r = actTeam;
+      if (r && !r.on && r.eligible) { box.innerHTML = actWaitHtml_(r); actGroupShow_(true); return; }
       if (!r || !r.on) { box.innerHTML = ''; actGroupShow_(false); return; }
       const pend = r.pending.filter(function (x) { return !x.done; });
       let h = '<div class="card visible"><div class="section-title">🎯　活動組數（' + Number(r.month.slice(5)) + ' 月）' +
@@ -5390,6 +5543,112 @@
     }
     function expPct_(l, target) { return l && !l.final && target ? l.expected / target * 100 : null; }
     // 主管：上方 4 張數字卡
+    // ---------- 🎨 新版面：業績分析儀表板（頂部黑金摘要＋異常提醒＋圓環／甜甜圈） ----------
+    function adRing_(p, size) {
+      const r = size / 2 - 7, c = 2 * Math.PI * r, v = Math.max(0, Math.min(p || 0, 100));
+      return '<svg class="ad-ring" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
+        '<defs><linearGradient id="adg' + size + '" x1="0" x2="1"><stop offset="0" stop-color="#6E5236"/><stop offset="1" stop-color="#E2C48A"/></linearGradient></defs>' +
+        '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke="#F0EBE4" stroke-width="7" fill="none"/>' +
+        '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke="url(#adg' + size + ')" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="' +
+        (c * v / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+        '<text x="' + size / 2 + '" y="' + (size / 2 + size / 14) + '" text-anchor="middle" font-size="' + Math.max(12, Math.round(size / 5)) + '" font-weight="700" fill="#1C1A18">' + (p === null ? '—' : Math.round(p) + '%') + '</text></svg>';
+    }
+    function adDonut_(list, colors, c1, c2) {
+      const size = 200, r = 80, cx = 100, tot = list.reduce(function (a, x) { return a + x; }, 0) || 1;
+      let a = -Math.PI / 2, s = '';
+      list.forEach(function (v, i) {
+        if (v <= 0) return;
+        const b = a + 2 * Math.PI * v / tot, lg = b - a > Math.PI ? 1 : 0;
+        if (v >= tot) s += '<circle cx="100" cy="100" r="' + r + '" stroke="' + colors[i] + '" stroke-width="22" fill="none"/>';
+        else s += '<path d="M' + (cx + r * Math.cos(a)).toFixed(1) + ',' + (cx + r * Math.sin(a)).toFixed(1) + ' A' + r + ',' + r + ' 0 ' + lg + ' 1 ' +
+          (cx + r * Math.cos(b)).toFixed(1) + ',' + (cx + r * Math.sin(b)).toFixed(1) + '" stroke="' + colors[i] + '" stroke-width="22" fill="none"/>';
+        a = b;
+      });
+      return '<svg class="ad-donut" width="' + size + '" height="' + size + '" viewBox="0 0 200 200">' + s +
+        '<text x="100" y="98" text-anchor="middle" font-size="22" font-weight="700" fill="#1C1A18">' + c1 + '</text>' +
+        '<text x="100" y="120" text-anchor="middle" font-size="12" fill="#968C80">' + c2 + '</text></svg>';
+    }
+    function anaDashHtml_(d) {
+      const s = d.store, AD_C = ['#2A2018', '#6E5236', '#A9824F', '#D9B77C', '#E9DCC6', '#C7BBA9', '#8E8172', '#5B4E40'];
+      const cats = (d.categories || []).filter(function (c) { return c.s > 0; }).slice().sort(function (a, b) { return b.s - a.s; });
+      const top = cats.filter(function (c) { return c.name !== '未分類'; })[0];
+      const prods = (d.products || []).slice().sort(function (a, b) { return b.s - a.s; });
+      const p = d.pay;
+      let h = '<div id="anaDash" class="ui2-only">';
+      // 1) 黑金摘要
+      h += '<div class="ad-sum"><div><div class="ad-l">' + esc(d.monthLabel.replace(/^\d+ 年 /, '')) + esc(d.scopeLabel) + '總業績</div><div class="ad-big">' + money(s.s) + '</div>' +
+        (d.growthPct === null || d.growthPct === undefined ? '' : '<div class="ad-l">' + (d.growthPct >= 0 ? '<span class="up">▲ ' + d.growthPct + '%</span>' : '<span class="down">▼ ' + Math.abs(d.growthPct) + '%</span>') + '　比上月同期</div>') + '</div>' +
+        '<div class="ad-k"><div class="ad-l">最強類別</div><div class="ad-v">' + (top ? esc(top.name) : '—') + '</div><div class="ad-l">' + (top ? '佔 ' + top.share + '%・' + wan_(top.s) : '還沒有類別資料') + '</div></div>' +
+        '<div class="ad-k"><div class="ad-l">熱銷品項</div><div class="ad-v">' + (prods[0] ? esc(prods[0].name) : '—') + '</div><div class="ad-l">' + (prods[0] ? prods[0].n + ' 件・' + wan_(prods[0].s) : '還沒匯入財務拆帳') + '</div></div>' +
+        '<div class="ad-k"><div class="ad-l">現金比例</div><div class="ad-v">' + (p && p.paid ? ratioPct_(p.cashRatio) : '—') + '</div><div class="ad-l">' + (p && p.paid ? '實收 ' + wan_(p.paid) : '還沒有收款資料') + '</div></div></div>';
+      // 2) 異常提醒（用目前已有的資料自動找）
+      const al = [];
+      const lvBad = function (l) { return l && (l.level === 'red' || l.level === 'yellow'); };
+      if (d.growthPct !== null && d.growthPct !== undefined && d.growthPct <= -10) al.push(['a-dn', '總業績比上月同期少 ' + Math.abs(d.growthPct) + '%', '上月同期 ' + wan_(s.s / (1 + d.growthPct / 100))]);
+      if (d.growthPct >= 15) al.push(['a-up', '總業績比上月同期多 ' + d.growthPct + '%', '目前 ' + wan_(s.s)]);
+      (d.branches || []).forEach(function (b) {
+        const l = b.lights && b.lights.total;
+        if (lvBad(l)) al.push(['a-dn', esc(b.name) + '進度落後 ' + wan_(l.gap), '今天應有 ' + wan_(l.expected) + '，目前 ' + wan_(b.s)]);
+      });
+      if (!(d.branches || []).length && d.storeLights && lvBad(d.storeLights.total)) al.push(['a-dn', esc(d.scopeLabel) + '進度落後 ' + wan_(d.storeLights.total.gap), '今天應有 ' + wan_(d.storeLights.total.expected)]);
+      const red = d.staff.filter(function (x) { return x.lights && x.lights.worst === 3; });
+      if (red.length) al.push(['a-dn', red.length + ' 位人員明顯落後', red.map(function (x) { return esc(x.name); }).join('、')]);
+      const er = d.trend && d.trend.ratio && d.trend.upTo ? d.trend.ratio[d.trend.upTo - 1] : null;
+      if (er && d.isCurrent) {
+        const lag = d.staff.filter(function (x) { return x.target && x.target.review && x.rv / x.target.review < er - 0.25; });
+        if (lag.length) al.push(['a-dn', lag.length + ' 位 Google 評論進度落後', lag.slice(0, 4).map(function (x) { return esc(x.name) + ' ' + x.rv + '/' + x.target.review; }).join('、') + (lag.length > 4 ? '…' : '')]);
+      }
+      if (p && p.paid) (d.branches || []).forEach(function (b) {
+        if (b.cashRatio !== undefined && Math.abs(b.cashRatio - p.cashRatio) >= 0.1)
+          al.push([b.cashRatio < p.cashRatio ? 'a-dn' : 'a-up', esc(b.name) + '現金佔比' + (b.cashRatio < p.cashRatio ? '偏低' : '偏高'), ratioPct_(b.cashRatio) + '，集團平均 ' + ratioPct_(p.cashRatio)]);
+      });
+      const un = cats.filter(function (c) { return c.name === '未分類'; })[0];
+      if (un && un.s > 0) al.push(['a-wn', '有 ' + wan_(un.s) + ' 業績還沒分類', un.c + ' 人次，到下方療程類別點「未分類」看是哪些單']);
+      if (d.splitStat && d.splitStat.total && d.splitStat.done / d.splitStat.total < 0.9) al.push(['a-wn', '財務拆帳完成 ' + Math.round(d.splitStat.done / d.splitStat.total * 100) + '%', '還有 ' + (d.splitStat.total - d.splitStat.done) + ' 張單沒拆帳，業績暫依櫃台日報']);
+      if (p && p.pending) al.push(['a-wn', '有 ' + wan_(p.pending) + ' 付款方式未填', '櫃台日報補上付款方式後會更新']);
+      h += '<div class="card visible ad-al"><div class="section-title">異常提醒<span class="row-meta" style="font-weight:normal;">系統依本月資料自動找出</span></div>' +
+        (al.length ? '<div class="ad-al-g">' + al.slice(0, 8).map(function (a) {
+          return '<div class="ad-al-i ' + a[0] + '"><i></i><div><b>' + a[1] + '</b><div class="row-meta">' + a[2] + '</div></div></div>';
+        }).join('') + '</div>' : '<div class="empty" style="text-align:left;">目前沒有需要特別注意的地方。</div>') + '</div>';
+      // 3) 各診所圓環
+      if ((d.branches || []).length) {
+        h += '<div class="ad-g2">' + d.branches.map(function (b) {
+          const t = b.target && b.target.total, pc = t ? b.s / t * 100 : null;
+          return '<div class="card visible ad-store">' + adRing_(pc, 96) + '<div style="flex:1; min-width:0;"><div class="row-meta">' + esc(b.name) + '</div>' +
+            '<div class="ad-num">' + money(b.s) + '</div><div class="row-meta">' + (t ? '目標 ' + wan_(t) + '　·　' : '') + '成交 ' + b.c + ' 筆</div>' +
+            '<div class="ad-mini"><div><span>新客</span><b>' + wan_(b.ns) + '</b></div><div><span>舊客</span><b>' + wan_(b.os) + '</b></div><div><span>現金</span><b>' + ratioPct_(b.cashRatio) + '</b></div></div>' +
+            (b.lights ? '<div style="margin-top:8px;">' + ltBadge_(b.lights.total, '總') + ltBadge_(b.lights.newC, '新客') + ltBadge_(b.lights.oldC, '舊客') + '</div>' : '') + '</div></div>';
+        }).join('') + '</div>';
+      }
+      // 4) 療程類別甜甜圈＋付款結構色條
+      const ctot = cats.reduce(function (a, c) { return a + c.s; }, 0);
+      h += '<div class="ad-g2 ad-w">';
+      h += '<div class="card visible"><div class="section-title">療程類別佔比<span class="row-meta" style="font-weight:normal;">' + (un ? '點「未分類」看明細' : '') + '</span></div>' +
+        (cats.length ? '<div class="ad-cat">' + adDonut_(cats.map(function (c) { return c.s; }), AD_C, wan_(ctot), '本月合計') + '<div class="ad-leg">' + cats.map(function (c, i) {
+          const isUn = c.name === '未分類';
+          return '<div class="ad-lr"' + (isUn ? ' style="cursor:pointer;" data-m="' + esc(d.monthKey) + '" data-b="' + esc(d.scope || '') + '" onclick="loadUncat_(this.dataset.m, this.dataset.b, this)"' : '') + '>' +
+            '<div class="ad-li"><i style="background:' + AD_C[i % AD_C.length] + '"></i><span class="ad-ln">' + esc(c.name) + '</span><span class="row-meta">' + c.c + ' 人次</span><b>' + wan_(c.s) + '</b><span class="row-meta ad-pc">' + c.share + '%</span></div></div>';
+        }).join('') + '</div></div>' : '<div class="empty">本月還沒有類別資料。</div>') + '</div>';
+      const pk = p ? Object.keys(p.byCat || {}).sort(function (a, b) { return p.byCat[b] - p.byCat[a]; }) : [];
+      h += '<div class="card visible"><div class="section-title">付款結構<span class="row-meta" style="font-weight:normal;">' + (p && p.paid ? '實收 ' + money(p.paid) : '') + '</span></div>' +
+        (p && p.paid ? '<div class="ad-stack">' + pk.map(function (k, i) { return '<div style="width:' + (p.byCat[k] / p.paid * 100) + '%; background:' + AD_C[i % AD_C.length] + ';"></div>'; }).join('') + '</div>' +
+          pk.map(function (k, i) {
+            return '<div class="ad-li"><i style="background:' + AD_C[i % AD_C.length] + '"></i><span class="ad-ln">' + esc(k) + '</span><b>' + money(p.byCat[k]) + '</b><span class="row-meta ad-pc">' + Math.round(p.byCat[k] / p.paid * 100) + '%</span></div>';
+          }).join('') : '<div class="empty">本月還沒有收款資料。</div>') + '</div></div>';
+      // 5) 品項 Top 5＋Google 評論圓環
+      const rv = d.staff.filter(function (x) { return x.target && x.target.review; });
+      h += '<div class="ad-g2 ad-w">';
+      h += '<div class="card visible"><div class="section-title">品項銷售 Top 5<span class="row-meta" style="font-weight:normal;">完整明細在下方「品項銷售」</span></div>' +
+        (prods.length ? prods.slice(0, 5).map(function (x, i) {
+          return '<div class="ad-tp"><span class="ad-rk' + (i < 3 ? ' g' : '') + '">' + (i + 1) + '</span><span class="ad-tn">' + esc(x.name) + '</span><div class="bar-t"><i style="width:' + (x.s / prods[0].s * 100) + '%"></i></div>' +
+            '<b>' + money(x.s) + '</b><span class="row-meta ad-pc">' + x.n + ' 件</span></div>';
+        }).join('') : '<div class="empty">本月還沒有匯入財務拆帳表。</div>') + '</div>';
+      h += '<div class="card visible"><div class="section-title">Google 評論<span class="row-meta" style="font-weight:normal;">合計 ' + s.rv + (s.target.review ? ' / ' + s.target.review : '') + ' 則</span></div>' +
+        (rv.length ? '<div class="ad-rv">' + rv.map(function (x) {
+          return '<div class="ad-rvi">' + adRing_(x.rv / x.target.review * 100, 54) + '<div><b>' + esc(x.name) + '</b><div class="row-meta">' + x.rv + ' / ' + x.target.review + ' 則</div></div></div>';
+        }).join('') + '</div>' : '<div class="empty">還沒設定評論目標。</div>') + '</div></div>';
+      return h + '</div>';
+    }
     function teamTilesHtml_(d) {
       const s = d.store, t = s.target, tr = d.trend;
       const pct = pctOf_(s.s, t.total);
@@ -5538,7 +5797,9 @@
       teamData = d;
       PREFETCH = Object.assign({}, d.prefetch || {});      // 這次總覽帶回來的卡片資料
       const s = d.store, t = s.target;
-      let html = '<div class="perf-head"><span>' + whoSelect_(viewAs) + '　' + d.updatedAt + ' 更新</span>' +
+      let html = '<div class="team-top"><div class="tt-title"><h2>' + esc(d.scopeLabel || '集團') + '總覽</h2><div class="tt-sub">' + esc(d.monthLabel) + '　·　更新於 ' + esc(d.updatedAt) + '</div></div>' +
+        '<div class="tt-br"></div>' +
+        '<div class="perf-head"><span>' + whoSelect_(viewAs) + '<span class="ph-time">　' + d.updatedAt + ' 更新</span></span>' +
         '<button class="link-btn" onclick="loadPerf()">重新整理</button></div>';
       // 集團主管／管理員：一鍵切換集團或各店（各店畫面＝那家店的店主管視角）
       if (perfUser.group && perfUser.branches && perfUser.branches.length) {
@@ -5555,14 +5816,14 @@
       html += '<button type="button" class="add-item-btn back-me" style="margin:0 0 14px; background:var(--secondary-light); color:#4C6142;" ' +
         'onclick="switchViewAs(perfUser.name)">👤 回到我的畫面（我自己的業績）</button>';
 
-      html += '<div class="card visible"><div class="row-2" style="align-items:end;">' +
+      html += '<div class="card visible tt-filter"><div class="row-2" style="align-items:end;">' +
         '<div><label style="margin-top:0;">查看月份</label><input type="month" value="' + d.monthKey + '" onchange="teamMonth=this.value; loadPerf();"></div>' +
         (d.deptHead ? '<div><label style="margin-top:0;">部門</label><div style="padding:10px 0;"><b>' + esc(d.dept) + '</b>（部門主管只看自己的部門）</div></div></div>' :
         '<div><label style="margin-top:0;">部門</label><select onchange="teamDept=this.value; loadPerf();">' +
           ['', '諮詢部', '美容部'].map(function (v) {
             return '<option value="' + v + '"' + (d.dept === v ? ' selected' : '') + '>' + (v || '全部部門') + '</option>';
           }).join('') + '</select></div></div>') +
-        '<div class="hint">點下方任一位人員可看她的明細</div></div>';
+        '<div class="hint">點下方任一位人員可看她的明細</div></div></div>';
 
       if (!d.deptHead) html += reportCardHtml_(d.scope ? '店月報' : '集團月報', '下載' + (d.scope ? '「' + esc(d.scope) + '」店月報' : '集團月報'),
         d.scope ? { type: 'store', branch: d.scope } : { type: 'group' }, d.monthKey,
@@ -5624,7 +5885,7 @@
         '<div id="rcBox"></div></div>';
 
       // 付款結構
-      html += payCardHtml_('💳　付款結構', d.pay, null);
+      html += payCardHtml_('💳　付款結構', d.pay, null).replace('class="card visible"', 'class="card visible ui1-only"');
 
       // 本月業績異動
       if (d.changes) {
@@ -5641,8 +5902,9 @@
         const pa = a.target.review ? a.rv / a.target.review : -1, pb = b.target.review ? b.rv / b.target.review : -1;
         return pb - pa || b.rv - a.rv;
       });
+      html += anaDashHtml_(d);
       if (!d.deptHead) html += '<div id="reviewIssueCard"></div>';
-      html += '<div class="card visible"><div class="section-title">⭐　Google 評論進度' +
+      html += '<div class="card visible ui1-only"><div class="section-title">⭐　Google 評論進度' +
         '<span style="font-size:15px; color:var(--text-muted);">合計 <b style="color:var(--text); font-size:19px;">' + s.rv + '</b>' +
         (t.review ? ' / ' + t.review : '') + ' 則</span></div>' +
         (rvList.length ? rvList.map(function (p) {
@@ -5660,7 +5922,7 @@
 
       // 療程類別業績與佔比
       if (d.categories.length) {
-        html += '<div class="card visible"><div class="section-title">💉　療程類別業績與佔比</div>' + d.categories.map(function (c) {
+        html += '<div class="card visible ui1-only"><div class="section-title">💉　療程類別業績與佔比</div>' + d.categories.map(function (c) {
           const un = c.name === '未分類';
           return '<div class="row-item"' + (un ? ' style="cursor:pointer;" data-m="' + esc(d.monthKey) + '" data-b="' + esc(d.scope || '') + '" onclick="loadUncat_(this.dataset.m, this.dataset.b, this)"' : '') + '>' +
             '<div class="row-top"><span class="row-name">' + esc(c.name) + (un ? ' <span class="row-meta">（點我看是哪些單）</span>' : '') + '</span>' +
@@ -5677,7 +5939,7 @@
       // 各診所（只有集團總覽才顯示）
       if (d.branches.length) {
         const bmax = Math.max.apply(null, d.branches.map(function (b) { return b.s; }).concat([1]));
-        html += '<div class="card visible"><div class="section-title">🏥　各診所</div>' + d.branches.map(function (b) {
+        html += '<div class="card visible ui1-only"><div class="section-title">🏥　各診所</div>' + d.branches.map(function (b) {
           return '<div class="row-item"><div class="row-top"><span class="row-name">' + esc(b.name) + '</span><span class="amount">' + money(b.s) + '</span></div>' +
             '<div class="progress" style="height:8px; margin:6px 0;"><div style="width:' + Math.max(b.s, 0) / bmax * 100 + '%"></div></div>' +
             '<div class="row-meta">新客 ' + money(b.ns) + '（有消費新客 ' + b.nc + ' 位）　舊客 ' + money(b.os) + '　成交 ' + b.c + ' 筆<br>' +
@@ -5868,7 +6130,7 @@
           '<div style="position:absolute; left:0; top:0; bottom:0; border-radius:4px; width:' + Math.min(c.month / max * 100, 100) + '%; background:' + (st ? st[3] : 'var(--secondary)') + ';"></div>' +
           exp + mk(c.target, '低標') + mk(c.hi, '高標') + '</div>';
       }
-      return '<div style="margin-top:8px; padding:10px 12px; border-radius:12px; background:' + (st ? st[1] : '#F7F4F0') + ';">' +
+      return '<div class="cs-day" style="margin-top:8px; padding:10px 12px; border-radius:12px; background:' + (st ? st[1] : '#F7F4F0') + ';">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">' +
         '<span>💉 當日消耗（非手術）<b>' + money(c.day) + '</b></span>' +
         (st ? '<span style="font-size:13px; font-weight:800; border-radius:999px; padding:3px 10px; background:#fff; color:' + st[2] + ';">' + st[0] + '</span>' : '') + '</div>' +
@@ -6161,15 +6423,17 @@
       let html = '';
 
       const who = whoSelect_(d.name);
-      html += '<div class="perf-head"><span>' + who + '　' + d.monthLabel + '　' + d.updatedAt + ' 更新</span>' +
+      html += '<div class="team-top"><div class="tt-title"><h2>' + esc(d.name) + '</h2><div class="tt-sub">' + esc(d.monthLabel) + '業績　·　更新於 ' + esc(d.updatedAt) + '</div></div><div class="tt-br"></div>' +
+        '<div class="perf-head"><span>' + who + '<span class="ph-time">　' + d.monthLabel + '　' + d.updatedAt + ' 更新</span></span>' +
         '<button class="link-btn" onclick="loadPerf()">重新整理</button></div>';
       if (d.viewingOther) {
         html += '<div class="done-bar" style="display:block;">你正在以主管身分查看 <b>' + esc(d.name) + '</b> 的業績。' +
           '<br><button class="link-btn" onclick="goManagerView()">← 回到' + (perfUser.group ? '集團' : '店主管') + '畫面</button></div>';
       } else if (perfUser.admin) {
-        html += '<button type="button" class="add-item-btn" style="margin:0 0 14px;" onclick="goManagerView()">🏥 切換到' +
+        html += '<button type="button" class="add-item-btn back-me" style="margin:0 0 14px;" onclick="goManagerView()">🏥 切換到' +
           (perfUser.group ? '集團主管' : '店主管') + '畫面（看全部人狀態）</button>';
       }
+      html += '</div>';
 
       // --- 本月業績 & 目標 ---
       let growth = '上月同期沒有業績可比較';
@@ -6379,7 +6643,7 @@
         { k: 'today', t: '📅 今日與進度', s: '📅 今日', items: ['#trendCard', '#dailyCard', '本月進度'] },
         { k: 'people', t: '👥 人員', s: '👥 人員', items: ['諮詢師業績'] },
         { k: 'act', t: '🎯 活動組數', s: '🎯 活動', items: ['#actTeamCard'] },
-        { k: 'ana', t: '💰 業績分析', s: '💰 分析', items: ['各診所', '療程類別業績', '品項銷售', '付款結構', '#reviewIssueCard', 'Google 評論進度'] },
+        { k: 'ana', t: '💰 業績分析', s: '💰 分析', items: ['#anaDash', '各診所', '療程類別業績', '品項銷售', '付款結構', '#reviewIssueCard', 'Google 評論進度'] },
         { k: 'cons', t: '💉 非手術消耗', s: '💉 消耗', items: ['#consumeTeamCard'] },
         { k: 'todo', t: '🧩 待處理', s: '🧩 待處理', items: ['#careProgCard', '對帳', '業績異動', '#unassignedCard', '#takeoverCard', '#splitPayCard', '#courseSumCard'] },
         { k: 'rep', t: '📄 月報', s: '📄 月報', items: ['（Excel）'] },
@@ -7629,7 +7893,7 @@
   <script>
     // 新版面：畫面上的 emoji 全部收起來（只是藏起來，切回舊版會再出現）；有意義的燈號換成小色點／細線符號
     (function () {
-      const RE = /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:\uFE0F|\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic})\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*[ \u3000]*/gu;
+      const RE = /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F|[\u2B05-\u2B07\u27A1\u2934\u2935\u2714\u2716\u2611\u260E\u2702\u270F\u2709\u2600-\u2604\u2618\u2620\u2622-\u2623\u2626\u262A\u262E-\u262F\u2638-\u263A\u2640\u2642\u2648-\u2653\u265F-\u2660\u2663\u2665-\u2666\u2668\u267B\u267E\u2692-\u2697\u2699\u269B-\u269C\u26A0\u26A7\u26B0-\u26B1\u26C8\u26CF\u26D1\u26D3\u26E9\u26F0-\u26F1\u26F4\u26F7-\u26F9\u2763\u2764])(?:\uFE0F|\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic})\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*[ \u3000]*/gu;
       const KIND = { '🔴': 'r', '🟠': 'o', '🟡': 'y', '🟢': 'g', '🔵': 'b', '⚪': 'n', '⚫': 'k', '✅': 'ok', '✔': 'ok', '☑': 'ok', '❌': 'x', '✖': 'x', '❎': 'x', '⛔': 'x', '🚫': 'x',
         '⚠': 'w', '❗': 'w', '❕': 'w', '‼': 'w', '⭐': 's', '🌟': 's', '❓': 'q', '❔': 'q' };
       const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, SELECT: 1, NOSCRIPT: 1, CANVAS: 1 };
