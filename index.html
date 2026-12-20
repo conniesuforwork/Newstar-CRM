@@ -796,6 +796,148 @@
       body.ui2 .ad-cat { flex-direction: column; }
       body.ui2 .ad-store { gap: 14px; }
     }
+    /* ==================== 🎨 當日業績 ==================== */
+    .dl2 { display: none; }
+    body.ui2 .dl2 { display: block; border: 1px solid #ECE6DE; border-radius: 14px; padding: 20px 22px; margin-top: 14px; background: #fff; }
+    body.ui2 .dl2-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: start; }
+    body.ui2 .dl2-ttl { font-size: 15px; font-weight: 700; color: #1C1A18; margin-bottom: 10px; }
+    body.ui2 .dl2-lab { font-size: 12.5px; color: #857C72; font-weight: 600; }
+    body.ui2 .dl2-big { font-size: 34px; font-weight: 700; letter-spacing: -.8px; font-variant-numeric: tabular-nums; margin: 2px 0 12px; color: #1C1A18; }
+    body.ui2 .dl2-stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #F0EBE4; }
+    body.ui2 .dl2-stack i { display: block; height: 100%; }
+    body.ui2 .dl2-pay { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: #6B6157; }
+    body.ui2 .dl2-pay i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 1px; }
+    body.ui2 .dl2-pay b { color: #1C1A18; font-variant-numeric: tabular-nums; }
+    body.ui2 .dl2-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    body.ui2 .dl2-k { background: #FAF7F2; border-radius: 10px; padding: 10px 14px; }
+    body.ui2 .dl2-k.dl2-w { grid-column: 1 / -1; }
+    body.ui2 .dl2-k > span { display: block; font-size: 12px; color: #857C72; }
+    body.ui2 .dl2-k > b { font-size: 20px; font-variant-numeric: tabular-nums; }
+    body.ui2 .dl2-k small { font-size: 12px; color: #857C72; font-weight: 500; margin-left: 2px; }
+    body.ui2 .dl2-bar { height: 5px; border-radius: 3px; background: #ECE5DA; margin-top: 6px; overflow: hidden; }
+    body.ui2 .dl2-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #2A2018, #8C6B43 70%, #C9A66B); }
+    body.ui2 .dl2-ppl { display: flex; gap: 22px; margin-top: 2px; }
+    body.ui2 .dl2-ppl b { font-size: 18px; font-variant-numeric: tabular-nums; } body.ui2 .dl2-ppl small { display: block; margin: 0; }
+    body.ui2 .dl2-cs { border-top: 1px solid #F0EBE4; margin-top: 16px; padding-top: 14px; }
+    body.ui2 .dl2-csh { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    body.ui2 .dl2-csh b { font-variant-numeric: tabular-nums; }
+    body.ui2 .dl2-st { font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #FAF7F2; border-radius: 999px; padding: 4px 12px; }
+    body.ui2 .dl2-st i { width: 7px; height: 7px; border-radius: 50%; }
+    body.ui2 .dl2-cb { position: relative; height: 8px; border-radius: 4px; background: #F0EBE4; margin: 12px 0 26px; }
+    body.ui2 .dl2-cb > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #2A2018, #8C6B43 70%, #C9A66B); }
+    body.ui2 .dl2-cb > s { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed #A89D90; }
+    body.ui2 .dl2-cb > em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #3A3128; font-style: normal; }
+    body.ui2 .dl2-cb > em u { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #6B6157; white-space: nowrap; text-decoration: none; }
+    /* 集團合計：深色 */
+    body.ui2 .dl2-t { color: #E9DCC6; border: 1px solid rgba(201, 166, 107, .35);
+      background: radial-gradient(120% 120% at 100% 0%, rgba(201, 166, 107, .24), transparent 55%), linear-gradient(135deg, #0F0C0A 0%, #221A13 55%, #3B2C1E 100%); }
+    body.ui2 .dl2-t .dl2-ttl { color: #F1DCAE; } body.ui2 .dl2-t .dl2-lab, body.ui2 .dl2-t .row-meta, body.ui2 .dl2-t .dl2-k > span, body.ui2 .dl2-t small { color: #B7A78F; }
+    body.ui2 .dl2-t .dl2-big { background: linear-gradient(180deg, #FFF1D0 0%, #E2C48A 45%, #A9824F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    body.ui2 .dl2-t .dl2-pay { color: #B7A78F; } body.ui2 .dl2-t .dl2-pay b, body.ui2 .dl2-t b { color: #F1DCAE; }
+    body.ui2 .dl2-t .dl2-stack, body.ui2 .dl2-t .dl2-bar, body.ui2 .dl2-t .dl2-cb { background: rgba(255, 255, 255, .1); }
+    body.ui2 .dl2-t .dl2-stack i:first-child { background: #F1DCAE !important; }
+    body.ui2 .dl2-t .dl2-pay span:first-child i { background: #F1DCAE !important; }
+    body.ui2 .dl2-t .dl2-k { background: rgba(255, 236, 200, .06); }
+    body.ui2 .dl2-t .dl2-bar i, body.ui2 .dl2-t .dl2-cb > i { background: linear-gradient(90deg, #9C7A4E, #E2C48A); }
+    body.ui2 .dl2-t .dl2-cs { border-top-color: rgba(201, 166, 107, .2); }
+    body.ui2 .dl2-t .dl2-st { background: rgba(255, 255, 255, .92); }
+    body.ui2 .dl2-t .dl2-cb > em { background: #F1DCAE; } body.ui2 .dl2-t .dl2-cb > em u { color: #B7A78F; } body.ui2 .dl2-t .dl2-cb > s { border-left-color: #B7A78F; }
+    @media (max-width: 1023px) {
+      body.ui2 .dl2 { padding: 16px; }
+      body.ui2 .dl2-top { grid-template-columns: 1fr; gap: 14px; }
+      body.ui2 .dl2-big { font-size: 30px; }
+      body.ui2 .dl2-ppl { gap: 14px; }
+    }
+    /* ==================== 🎨 消耗 ==================== */
+    .cb2 { display: none; }
+    body.ui2 .cb2 { display: block; }
+    body.ui2 .cs-box, body.ui2 .card.hero .cs-box { display: none !important; }
+    body.ui2 .cb2-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    body.ui2 .cb2-t { font-size: 12.5px; color: #857C72; font-weight: 600; margin-right: 10px; }
+    body.ui2 .cb2-v { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -.3px; }
+    body.ui2 .cz2 { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 3px 11px; background: #FAF7F2; white-space: nowrap; }
+    body.ui2 .cz2 i { width: 7px; height: 7px; border-radius: 50%; }
+    body.ui2 .cz2-below { color: #A8442F; background: #FBF1EE; } body.ui2 .cz2-below i { background: #B54A36; }
+    body.ui2 .cz2-safe { color: #4C6142; background: #F1F5EE; } body.ui2 .cz2-safe i { background: #3F7A5C; }
+    body.ui2 .cz2-above { color: #8A6A2F; background: #FBF4E4; } body.ui2 .cz2-above i { background: #C9A66B; }
+    body.ui2 .cb2-bar { position: relative; height: 8px; border-radius: 4px; background: #F0EBE4; margin: 12px 0 26px; }
+    body.ui2 .cb2-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: linear-gradient(90deg, #2A2018, #8C6B43 70%, #C9A66B); }
+    body.ui2 .cb2-bar > i.cb2-below { background: linear-gradient(90deg, #6E3A2C, #B86A55 75%, #D99A8A); }
+    body.ui2 .cb2-bar > i.cb2-above { background: linear-gradient(90deg, #8C6B43, #E2C48A); }
+    body.ui2 .cb2-bar > s { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed #A89D90; }
+    body.ui2 .cb2-bar > em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #3A3128; font-style: normal; }
+    body.ui2 .cb2-bar > em u { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #6B6157; white-space: nowrap; text-decoration: none; }
+    body.ui2 .cb2-bar > em.l u { left: auto; right: 4px; transform: none; } body.ui2 .cb2-bar > em.r u { left: 4px; transform: none; }
+    body.ui2 .card.hero .cb2 { margin-top: 14px; }
+    body.ui2 .card.hero .cb2-t, body.ui2 .card.hero .row-meta { color: #B7A78F; }
+    body.ui2 .card.hero .cb2-v, body.ui2 .card.hero .row-meta b { color: #F1DCAE; }
+    body.ui2 .card.hero .cb2-bar { background: rgba(255, 255, 255, .1); }
+    body.ui2 .card.hero .cb2-bar > em { background: #F1DCAE; } body.ui2 .card.hero .cb2-bar > em u { color: #B7A78F; }
+    body.ui2 .card.hero .cz2 { background: rgba(255, 255, 255, .92); }
+    body.ui2 .cs2-g { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    body.ui2 .cs2-c { border: 1px solid #F0EBE4; border-radius: 12px; padding: 16px 18px; }
+    body.ui2 .cs2-n { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    body.ui2 .cs2-mini { display: flex; gap: 22px; flex-wrap: wrap; } body.ui2 .cs2-mini span { display: block; font-size: 12px; color: #968C80; }
+    body.ui2 .cs2-mini b { font-variant-numeric: tabular-nums; } body.ui2 .cs2-warn b { color: #A8442F; }
+    body.ui2 .cs2-ppl { border-top: 1px solid #F5F1EC; margin-top: 4px; padding-top: 8px; }
+    body.ui2 .cs2-p { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+    body.ui2 .cs2-p b { font-variant-numeric: tabular-nums; min-width: 84px; text-align: right; font-size: 13.5px; }
+    body.ui2 .cs2-pn { width: 92px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+    body.ui2 .av2 { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; flex: none; font-size: 11px; font-weight: 700; color: #E2C48A;
+      background: linear-gradient(145deg, #2C2219, #120E0B); box-shadow: inset 0 0 0 1px rgba(201, 166, 107, .4); }
+    body.ui2 .cs2-t .cb2-bar { margin: 6px 0 20px; }
+    body.ui2 .cs2-t td { vertical-align: top; padding-top: 14px; padding-bottom: 6px; }
+    /* ==================== 🎨 刀表 ==================== */
+    .kn2 { display: none; }
+    body.ui2 #knifeCard .row-item.kn1 { display: none; }
+    body.ui2 .kn2 { display: flex; gap: 18px; border: 1px solid #ECE6DE; border-radius: 14px; padding: 16px 20px; margin: 10px 0; background: #fff; }
+    body.ui2 .kn2:hover { border-color: #DCCDB6; box-shadow: 0 10px 28px -20px rgba(40, 28, 15, .4); }
+    body.ui2 .kn2.kn2-r { border-left: 3px solid #B86A55; background: #FFFBF8; }
+    body.ui2 .kn2-when { flex: none; width: 70px; text-align: center; border-right: 1px solid #F0EBE4; padding-right: 16px; }
+    body.ui2 .kn2-when b { display: block; font-size: 20px; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+    body.ui2 .kn2-when span { display: block; font-size: 12px; color: #968C80; margin-top: 2px; }
+    body.ui2 .kn2-when em { display: inline-block; margin-top: 8px; font-style: normal; font-size: 12.5px; font-weight: 700; color: #F1DCAE; background: linear-gradient(180deg, #2A2119, #14100D);
+      border-radius: 6px; padding: 2px 7px; font-variant-numeric: tabular-nums; }
+    body.ui2 .kn2-main { flex: 1; min-width: 0; }
+    body.ui2 .kn2-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    body.ui2 .kn2-name { font-size: 17px; letter-spacing: .5px; margin-right: 2px; }
+    body.ui2 .kn2-cl { margin-left: auto; font-size: 12px; font-weight: 700; color: #8A6A2F; border: 1px solid #DCC69C; border-radius: 6px; padding: 2px 9px; }
+    body.ui2 .kt2 { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 8px; border: 1px solid; }
+    body.ui2 .kt2 i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+    body.ui2 .kt2-redo { color: #A8442F; border-color: #E5B8AC; background: #FBF1EE; }
+    body.ui2 .kt2-local { color: #3E5A6E; border-color: #BFD0DC; background: #F1F5F8; }
+    body.ui2 .kt2-mayi { color: #3A3128; border-color: #E2DACF; background: #FAF7F2; }
+    body.ui2 .kt2-full { color: #fff; border-color: #A8442F; background: #A8442F; }
+    body.ui2 .kn2-proc { font-size: 15px; font-weight: 600; color: #3A3128; margin: 8px 0 10px; }
+    body.ui2 .kn2-proc span { font-size: 12.5px; font-weight: 500; color: #968C80; margin-left: 8px; }
+    body.ui2 .kn2-f { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    body.ui2 .kn2-fi { background: #FAF7F2; border-radius: 9px; padding: 7px 12px; }
+    body.ui2 .kn2-fi span { display: block; font-size: 11.5px; color: #968C80; }
+    body.ui2 .kn2-fi b { font-size: 14px; }
+    body.ui2 .kn2-fi.kn2-g b { color: #3F5A35; } body.ui2 .kn2-fi.kn2-b b { color: #2F5E8C; } body.ui2 .kn2-fi.kn2-n b { color: #A89D90; font-weight: 500; }
+    body.ui2 .kn2-note { margin-top: 8px; font-size: 13.5px; color: #6B4A1F; background: #FBF4E4; border-radius: 9px; padding: 7px 12px; }
+    body.ui2 .kn2-note span { font-size: 11.5px; font-weight: 700; color: #A9824F; margin-right: 8px; }
+    body.ui2 .kn2-meta { margin-top: 10px; font-size: 13px; color: #6B6157; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+    body.ui2 .kn2-meta i { display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: #CFC7BC; margin: 0 10px; }
+    body.ui2 .kn2-team { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    body.ui2 .kn2-team span { font-size: 11.5px; color: #857C72; border: 1px solid #EEE9E2; border-radius: 6px; padding: 2px 8px; }
+    body.ui2 #knifeCard .sub-panel { background: #FAF7F2; border: none; border-radius: 12px; }
+    body.ui2 #knifeCard .mini-btn.grey { background: #fff; border: 1px solid #E6E0D8; color: #3A3128; }
+    body.ui2 .kn-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
+    body.ui2 .kn-sum > div { background: #FAF7F2; border-radius: 10px; padding: 10px 14px; }
+    body.ui2 .kn-sum span { display: block; font-size: 12px; color: #857C72; }
+    body.ui2 .kn-sum b { font-size: 22px; font-variant-numeric: tabular-nums; }
+    body.ui2 .kn-sum .kn-sum-t { background: linear-gradient(135deg, #0F0C0A, #2A2018); } body.ui2 .kn-sum .kn-sum-t span { color: #B7A78F; } body.ui2 .kn-sum .kn-sum-t b { color: #F1DCAE; }
+    .kn-sum { display: none; }
+    body.ui2 #knifeCard .sub-panel.kn-sum1 { display: none; }
+    @media (max-width: 1023px) {
+      body.ui2 .cs2-g { grid-template-columns: 1fr; }
+      body.ui2 .kn2 { flex-direction: column; gap: 10px; padding: 14px 16px; }
+      body.ui2 .kn2-when { width: auto; text-align: left; border-right: none; padding-right: 0; display: flex; align-items: baseline; gap: 8px; }
+      body.ui2 .kn2-when em { margin-top: 0; }
+      body.ui2 .cs2-t th:nth-child(3), body.ui2 .cs2-t td:nth-child(3), body.ui2 .cs2-t th:nth-child(5), body.ui2 .cs2-t td:nth-child(5) { display: none; }
+    }
+    body.ui2 .st-table .num { font-family: inherit; font-variant-numeric: tabular-nums; }
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1291,7 +1433,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.2<span id="verNote" style="display:none;">（總覽頁頂端改精簡工具列、營收主卡放大）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.3<span id="verNote" style="display:none;">（當日業績改成儀表板樣式）</span></div>
   </div>
 
   <script>
@@ -1311,7 +1453,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v59.2';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v59.3';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -4156,7 +4298,11 @@
         (r.manager ? (r.clinics.length > 1 ? sel('clinic', r.opts.clinic, '全部診所') : '') + sel('staff', r.opts.staff, '全部人員', true) + sel('doctor', r.opts.doctor, '全部醫師', true) + ((r.opts.mayi || []).length ? sel('mayi', r.opts.mayi, '全部麻醫', true) : '') : '') +
         '</div>' +
         '<input type="text" placeholder="搜尋客人姓名' + (r.manager ? '或電話' : '') + '" value="' + esc(kn.q) + '" style="margin-top:8px;" onkeydown="if(event.key===\'Enter\') knSet_(\'q\', this.value.trim())" onblur="if(this.value.trim()!==kn.q) knSet_(\'q\', this.value.trim())">' +
-        '<div class="sub-panel" style="margin:10px 0;">' + ym(kn.month) + '共 <b>' + r.total + '</b> 台、有術後加壓物品 <b>' + r.withSuit + '</b> 台、重修 <b>' + (r.redo || 0) + '</b> 台、局麻 <b>' + (r.local || 0) + '</b> 台、麻醫 <b>' + (r.mayi || 0) + '</b> 台' + (r.mayiFull ? '（跟全程 <b>' + r.mayiFull + '</b> 台）' : '') +
+        '<div class="kn-sum"><div class="kn-sum-t"><span>' + ym(kn.month) + '</span><b>' + r.total + ' 台</b></div><div><span>有術後加壓物品</span><b>' + r.withSuit + '</b></div>' +
+        '<div><span>重修</span><b>' + (r.redo || 0) + '</b></div><div><span>局麻</span><b>' + (r.local || 0) + '</b></div><div><span>麻醫</span><b>' + (r.mayi || 0) + '</b></div>' +
+        (r.mayiFull ? '<div><span>跟全程</span><b>' + r.mayiFull + '</b></div>' : '') + '</div>' +
+        (r.total > r.list.length ? '<div class="row-meta ui2-only" style="margin-bottom:8px;">只顯示最新 ' + r.list.length + ' 台，請用月份或搜尋縮小範圍</div>' : '') +
+        '<div class="sub-panel kn-sum1" style="margin:10px 0;">' + ym(kn.month) + '共 <b>' + r.total + '</b> 台、有術後加壓物品 <b>' + r.withSuit + '</b> 台、重修 <b>' + (r.redo || 0) + '</b> 台、局麻 <b>' + (r.local || 0) + '</b> 台、麻醫 <b>' + (r.mayi || 0) + '</b> 台' + (r.mayiFull ? '（跟全程 <b>' + r.mayiFull + '</b> 台）' : '') +
           (r.total > r.list.length ? '<br><span class="row-meta">只顯示最新 ' + r.list.length + ' 台，請用月份或搜尋縮小範圍</span>' : '') + '</div>';
       if (r.manager && (r.byStaff.length || r.byDoctor.length)) {
         const chips = function (a) { return a.map(function (x) { return '<span class="mini-btn grey" style="cursor:default;">' + esc(x.name) + ' ' + x.n + '</span>'; }).join(''); };
@@ -4171,7 +4317,7 @@
           '<button type="button" class="mini-btn grey" style="margin-bottom:8px;" onclick="exportKnife_()">⬇️ 匯出 Excel</button>';
       }
       h += r.list.length ? r.list.map(function (x) {
-        return '<div class="row-item"' + (x.redo ? ' style="background:#FCE9D6; border-radius:10px; padding:10px 12px; margin:4px 0;"' : '') + '><div class="row-top"><span class="row-name" style="font-size:15px;">' + esc(x.date.slice(5).replace('-', '/')) + '（' + wd(x.date) + '）' + esc(x.time) + '　' + esc(x.name) +
+        return kn2Item_(x, r, wd) + '<div class="row-item kn1"' + (x.redo ? ' style="background:#FCE9D6; border-radius:10px; padding:10px 12px; margin:4px 0;"' : '') + '><div class="row-top"><span class="row-name" style="font-size:15px;">' + esc(x.date.slice(5).replace('-', '/')) + '（' + wd(x.date) + '）' + esc(x.time) + '　' + esc(x.name) +
           (x.redo ? knTag_('🔁 重修', '#E8833A') : '') + (x.local ? knTag_('💉 ' + (x.noAnes ? '不麻' : '局麻'), '#4F8FC0') : '') + (x.mayi ? (x.mayiNames && x.mayiNames.length ? x.mayiNames : ['麻醫']).map(function (n) { return knTag_('🩺 ' + esc(n), knMayiColor_(n)); }).join('') + (x.mayiFull ? knTag_('跟全程', '#C0392B') : '') : '') + '</span>' +
           knClinicTag_(x.clinic) + '</div>' +
           '<div class="row-meta" style="line-height:1.7;">術式：' + esc(x.proc) + (x.anes ? '（' + esc(x.anes) + '）' : '') +
@@ -6146,7 +6292,81 @@
     const CS_ZONE = { below: ['🔴 低於低標，會扣錢', '#F6DDD7', '#A8442F', '#D99A8A'], safe: ['🟢 安全區（不加不扣）', '#E3ECDD', '#4C6142', '#9DB38F'],
       above: ['🏆 超過高標，有獎金', '#FFF1CC', '#8A6A2F', '#D9B65C'] };
     function csZoneTag_(z) { const c = CS_ZONE[z]; return c ? '<span style="display:inline-block; font-size:13px; font-weight:800; border-radius:999px; padding:3px 10px; background:' + c[1] + '; color:' + c[2] + ';">' + c[0] + '</span>' : ''; }
-    function csBlock_(p, daysLeft, title) {
+    // ---------- 🎨 新版面：消耗區塊（標題＋金額、區間小燈號、進度條上標低標／高標） ----------
+    function csZone2_(z) {
+      const c = CS_ZONE[z]; if (!c) return '';
+      return '<span class="cz2 cz2-' + z + '"><i></i>' + esc(String(c[0]).replace(/^\S+\s/, '')) + '</span>';
+    }
+    function csBar2_(s, lo, hi, z, expd) {
+      if (!lo && !hi) return '';
+      const max = Math.max(hi * 1.15, lo * 1.3, s, 1);
+      const close = lo && hi && Math.abs(hi - lo) / max < 0.14;
+      const mk = function (v, t) { return v ? '<em class="' + (close ? (t === '低標' ? 'l' : 'r') : '') + '" style="left:' + (v / max * 100) + '%;"><u>' + t + ' ' + wan_(v) + '</u></em>' : ''; };
+      return '<div class="cb2-bar"><i class="cb2-' + (z || 'none') + '" style="width:' + Math.min(s / max * 100, 100) + '%"></i>' +
+        (expd ? '<s style="left:' + (expd / max * 100) + '%;" title="到今天應有"></s>' : '') + mk(lo, '低標') + mk(hi, '高標') + '</div>';
+    }
+    function csBlock2_(p, daysLeft, title) {
+      const lo = p.target || 0, hi = p.hi || 0, z = p.zone;
+      let tip = '';
+      if (z === 'below') { const gap = lo - p.s; tip = '還差 <b>' + money(gap) + '</b> 到低標' + (daysLeft ? '・剩 ' + daysLeft + ' 個工作天，平均每天 <b>' + money(gap / daysLeft) + '</b>' : ''); }
+      else if (z === 'safe') tip = hi ? '還差 <b>' + money(hi - p.s) + '</b> 到高標（拿獎金）' : '已達低標（沒設高標）';
+      else if (z === 'above') tip = '已超過高標 <b>' + money(p.s - hi) + '</b>';
+      return '<div class="cb2"><div class="cb2-h"><div><span class="cb2-t">' + esc(title || '非手術消耗') + '</span><b class="cb2-v">' + money(p.s) + '</b></div>' +
+        (z ? csZone2_(z) : (lo || hi ? '' : '<span class="row-meta">未設消耗標準</span>')) + '</div>' +
+        csBar2_(p.s, lo, hi, z, p.light && z === 'below' ? p.light.expected : 0) +
+        (tip ? '<div class="row-meta">' + tip + (p.light && p.light.level && z === 'below' ? '　' + ltBadge_(p.light, '低標') : '') + '</div>' : '') +
+        (p.wl ? '<div class="row-meta" style="margin-top:6px;">減重消耗 <b>' + money(p.wl) + '</b>' + (p.wlN ? '（' + p.wlN + ' 筆）' : '') + '　額外抽成，不算個人、有算店消耗</div>' : '') + '</div>';
+    }
+    function csStores2_(r) {
+      if (r.scope || r.stores.length < 2) return '';
+      return '<div class="card visible ui2-only"><div class="section-title">各店消耗</div><div class="cs2-g">' + r.stores.map(function (st) {
+        return '<div class="cs2-c"><div class="cs2-n">' + esc(st.name) + '</div>' + csBlock2_({ s: st.s, target: st.target, hi: st.hi, zone: st.zone }, 0, '店消耗') +
+          '<div class="cs2-mini"><div><span>新客</span><b>' + wan_(st.ns) + '</b></div><div><span>舊客</span><b>' + wan_(st.os) + '</b></div>' +
+          (st.unN ? '<div class="cs2-warn"><span>未設定人員</span><b>' + st.unN + ' 筆・' + wan_(st.un) + '</b></div>' : '') + '</div></div>';
+      }).join('') + '</div></div>';
+    }
+    function csBeauty2_(list) {
+      if (!list || !list.length) return '';
+      return '<div class="card visible ui2-only"><div class="section-title">美容部消耗<span class="row-meta" style="font-weight:normal;">各店分開看</span></div><div class="cs2-g">' + list.map(function (b) {
+        const mx = Math.max.apply(null, b.people.map(function (x) { return x.s; }).concat([1]));
+        return '<div class="cs2-c"><div class="cs2-n">' + esc(b.branch) + '</div>' + csBlock2_({ s: b.s, target: b.target, hi: b.hi, zone: b.zone, light: b.light }, b.daysLeft, '美容部消耗') +
+          (!b.target && !b.hi ? '<div class="hint">還沒設定這家店的美容部消耗低標／高標（在「設定業績目標」的店標題列）。</div>' : '') +
+          (b.people.length ? '<div class="cs2-ppl">' + b.people.slice().sort(function (a, c) { return c.s - a.s; }).map(function (x) {
+            return '<div class="cs2-p"><span class="av2">' + esc(String(x.name).charAt(0)) + '</span><span class="cs2-pn">' + esc(x.name) + '</span><div class="bar-t"><i style="width:' + (Math.max(x.s, 0) / mx * 100) + '%"></i></div><b>' + money(x.s) + '</b></div>';
+          }).join('') + '</div>' : '') + '</div>';
+      }).join('') + '</div><div class="hint">美容部人員（含主管）在哪家店消耗就算哪家店；板橋美容師的減重消耗不算美容部，但有算店消耗。</div></div>';
+    }
+    function csRank2_(r) {
+      if (!r.people.length) return '';
+      return '<div class="card visible ui2-only"><div class="section-title">個人消耗排名</div><table class="st-table cs2-t"><thead><tr><th class="l">人員</th><th>消耗</th><th class="l" style="width:34%;">對照低標／高標</th><th class="l">狀態</th><th>新客／舊客</th></tr></thead><tbody>' +
+        r.people.map(function (p, i) {
+          return '<tr><td class="l"><span class="av">' + esc(String(p.name).charAt(0)) + '</span><b>' + (i + 1) + '. ' + esc(p.name) + '</b>' + (p.left ? LEFT_TAG : '') +
+            '<div class="row-meta" style="margin-left:40px;">' + esc(p.branch || '') + ' ' + esc(p.dept || '') + '・' + p.c + ' 筆' +
+            (p.canView ? '・<a href="#" data-n="' + esc(p.name) + '" onclick="switchViewAs(this.dataset.n); return false;">看明細</a>' : '') + '</div></td>' +
+            '<td class="num"><b>' + money(p.s) + '</b></td><td class="l">' + (p.target || p.hi ? csBar2_(p.s, p.target || 0, p.hi || 0, p.zone, 0) : '<span class="row-meta">未設消耗標準</span>') + '</td>' +
+            '<td class="l">' + (p.zone ? csZone2_(p.zone) : '') + '</td><td class="num row-meta">' + wan_(p.ns) + '／' + wan_(p.os) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    // ---------- 🎨 新版面：刀表每一台 ----------
+    function kn2Item_(x, r, wd) {
+      const tag = function (t, cls, color) { return '<span class="kt2 ' + cls + '"' + (color ? ' style="--c:' + color + ';"' : '') + '>' + (color ? '<i></i>' : '') + t + '</span>'; };
+      const tags = (x.redo ? tag('重修', 'kt2-redo') : '') + (x.local ? tag(x.noAnes ? '不麻' : '局麻', 'kt2-local') : '') +
+        (x.mayi ? (x.mayiNames && x.mayiNames.length ? x.mayiNames : ['麻醫']).map(function (n) { return tag(esc(n), 'kt2-mayi', knMayiColor_(n)); }).join('') + (x.mayiFull ? tag('跟全程', 'kt2-full') : '') : '');
+      const f = function (l, v, cls) { return '<div class="kn2-fi' + (cls ? ' ' + cls : '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; };
+      const team = String(x.team || '').split(/[；;]/).map(function (t) { return t.trim(); }).filter(function (t) { return t && !/[:：]\s*$/.test(t) && /[:：]\s*\S/.test(t); });
+      const cl = String(x.clinic || '').replace('診所', '');
+      return '<div class="kn2' + (x.redo ? ' kn2-r' : '') + '"><div class="kn2-when"><b>' + esc(x.date.slice(5).replace('-', '/')) + '</b><span>週' + wd(x.date) + '</span><em>' + esc(x.time || '') + '</em></div>' +
+        '<div class="kn2-main"><div class="kn2-h"><b class="kn2-name">' + esc(x.name) + '</b>' + tags + (cl ? '<span class="kn2-cl">' + esc(cl) + '</span>' : '') + '</div>' +
+        '<div class="kn2-proc">' + esc(x.proc) + (x.anes ? '<span>' + esc(x.anes) + '</span>' : '') + '</div>' +
+        '<div class="kn2-f">' + f('執刀', esc(x.doctor || '未填')) + f('服務', esc(x.staff || '未填')) + f('術後加壓物品', x.suit ? esc(x.suit) : '無', x.suit ? 'kn2-g' : 'kn2-n') +
+        (x.other ? f('檢驗／其他', esc(x.other), 'kn2-b') : '') + '</div>' +
+        (x.notes ? '<div class="kn2-note"><span>注意事項</span>' + esc(x.notes) + '</div>' : '') +
+        (r.manager && (x.phone || x.bday || x.money) ? '<div class="kn2-meta">' + [x.phone ? '電話 ' + esc(x.phone) : '', x.bday ? '生日 ' + esc(x.bday) : '', x.money ? '備註 ' + esc(x.money) : ''].filter(Boolean).join('<i></i>') + '</div>' : '') +
+        (r.manager && team.length ? '<div class="kn2-team">' + team.map(function (t) { return '<span>' + esc(t.replace(/\s*[:：]\s*/, '　')) + '</span>'; }).join('') + '</div>' : '') +
+        '</div></div>';
+    }
+    function csBlock_(p, daysLeft, title) { return csBlock2_(p, daysLeft, title) + csBlock1_(p, daysLeft, title); }
+    function csBlock1_(p, daysLeft, title) {
       const lo = p.target || 0, hi = p.hi || 0, z = p.zone;
       const wan = function (v) { return v >= 10000 && v % 10000 === 0 ? (v / 10000) + '萬' : money(v); };
       let h = '<div class="cs-box" style="margin-top:10px; background:#F7F4F0; border-radius:12px; padding:10px 12px;">' +
@@ -6240,17 +6460,18 @@
         (r.excluded ? '<br>已排除手術等不算消耗的項目 ' + money(r.excluded) + '（' + r.excludedN + ' 筆）' : '') +
         (imp ? '<br>📥 ' + imp : '') + '</div></div>';
       // 各店（集團畫面）
+      h += csStores2_(r);
       if (!r.scope && r.stores.length > 1) {
-        h += '<div class="card visible"><div class="section-title">🏥　各店消耗</div>' + r.stores.map(function (st) {
+        h += '<div class="card visible ui1-only"><div class="section-title">🏥　各店消耗</div>' + r.stores.map(function (st) {
           return '<div class="row-item"><div class="row-top"><span class="row-name">' + esc(st.name) + '</span><span class="row-meta"><b>' + money(st.s) + '</b>' +
             (st.target ? '　低標 ' + money(st.target) : '') + (st.hi ? '・高標 ' + money(st.hi) : '') + '</span></div>' +
             '<div class="row-meta">' + (st.zone ? csZoneTag_(st.zone) + '　' : '') + '新客 ' + money(st.ns) + '・舊客 ' + money(st.os) +
             (st.unN ? '　<span style="color:#9B3F2D;">未設定人員 ' + st.unN + ' 筆 ' + money(st.un) + '</span>' : '') + '</div></div>';
         }).join('') + '</div>';
       }
-      h += csBeautyHtml_(r.beauty);
+      h += csBeauty2_(r.beauty) + csBeautyHtml_(r.beauty).replace('class="card visible"', 'class="card visible ui1-only"');
       // 個人排名
-      h += '<div class="card visible"><div class="section-title">🏅　個人消耗排名</div>' +
+      h += csRank2_(r) + '<div class="card visible' + (r.people.length ? ' ui1-only' : '') + '"><div class="section-title">🏅　個人消耗排名</div>' +
         (r.people.length ? r.people.map(function (p, i) {
           const lt = p.zone ? csZoneTag_(p.zone) : '未設消耗標準';
           return '<div class="row-item"><div class="row-top"><span class="row-name">' + (i + 1) + '. ' + esc(p.name) + (p.left ? LEFT_TAG : '') +
@@ -7196,6 +7417,53 @@
         .withFailureHandler(function (err) { card.innerHTML = '<div class="section-title">📅　當日業績</div><div class="empty">' + esc(err.message) + '</div>'; })
         .getDailyReport({ day: day, scope: currentScope_() });
     }
+    // ---------- 🎨 新版面：當日業績每一區塊（營收大數字＋付款色條＋小數字格＋消耗進度條） ----------
+    function dl2Block_(x, title, r, isTotal) {
+      const order = ['現金', '匯款', '刷卡', '分期'];
+      const keys = order.concat(Object.keys(x.pay || {}).filter(function (k) { return order.indexOf(k) === -1; })).filter(function (k) { return (x.pay || {})[k]; });
+      const C = ['#2A2018', '#6E5236', '#A9824F', '#D9B77C', '#C7BBA9'];
+      const ptot = keys.reduce(function (a, k) { return a + x.pay[k]; }, 0) + (x.pending || 0);
+      const rate = x.rate !== null && x.rate !== undefined ? Math.round(x.rate * 1000) / 10 : null;
+      const d5 = esc(r.day.slice(5).replace('-', '/'));
+      let h = '<div class="dl2' + (isTotal ? ' dl2-t' : '') + '">';
+      h += '<div class="dl2-top"><div class="dl2-l"><div class="dl2-ttl">' + esc(title || x.branch) + '</div><div class="dl2-lab">當日營收</div>' +
+        '<div class="dl2-big">' + money(x.revenue) + '</div>' +
+        (ptot ? '<div class="dl2-stack">' + keys.map(function (k, i) { return '<i style="width:' + (x.pay[k] / ptot * 100) + '%; background:' + C[i % C.length] + ';"></i>'; }).join('') +
+          (x.pending ? '<i style="width:' + (x.pending / ptot * 100) + '%; background:repeating-linear-gradient(45deg,#E6DFD4 0 4px,#F4EFE8 4px 8px);"></i>' : '') + '</div>' +
+          '<div class="dl2-pay">' + keys.map(function (k, i) { return '<span><i style="background:' + C[i % C.length] + ';"></i>' + esc(k) + ' <b>' + money(x.pay[k]) + '</b></span>'; }).join('') +
+          (x.pending ? '<span><i style="background:#E6DFD4;"></i>付款方式未填 <b>' + money(x.pending) + '</b></span>' : '') + '</div>' : '<div class="row-meta">這天沒有收款</div>') + '</div>';
+      h += '<div class="dl2-g">' +
+        '<div class="dl2-k"><span>今日新客</span><b>' + x.newToday + '<small> 位</small></b></div>' +
+        '<div class="dl2-k"><span>新客成交</span><b>' + x.dealToday + (x.onlineToday ? '<small>＋' + x.onlineToday + ' 線上</small>' : '<small> 位</small>') + '</b></div>' +
+        '<div class="dl2-k dl2-w"><span>當月累計' + (rate !== null ? '・完成率 ' + rate + '%' : '') + '</span><b>' + money(x.monthTotal) + '</b>' +
+        (rate !== null ? '<div class="dl2-bar"><i style="width:' + Math.min(rate, 100) + '%"></i></div>' : '') + '</div>' +
+        '<div class="dl2-k dl2-w"><span>本月到 ' + d5 + ' 人數</span><div class="dl2-ppl"><div><b>' + x.newVisits + '</b><small>新客到診</small></div><div><b>' + x.oldPaid + '</b><small>舊客有消費</small></div><div><b>' + (x.newPaid + x.oldPaid) + '</b><small>有消費總人數</small></div></div></div>' +
+        '</div></div>';
+      if (x.hasSource === false) h += '<div class="row-meta" style="color:#9B3F2D; margin-top:8px;">這個月還沒有匯入新客來源明細表，新客數會是 0</div>';
+      if (x.consume) h += dl2Cs_(x.consume, r.consumeTesting);
+      return h + '</div>';
+    }
+    function dl2Cs_(c, testing) {
+      const st = CS_DAY[c.status];
+      const pc = function (a, b) { return Math.round(a / b * 1000) / 10; };
+      let tip = '';
+      if (c.light && (c.status === 'green' || c.status === 'yellow' || c.status === 'red'))
+        tip = '低標進度 <b>' + Math.round(c.light.pct * 100) + '%</b>　到這天應做到 ' + money(c.light.expected) + '（虛線）' + (c.light.gap ? '，還差 <b>' + money(c.light.gap) + '</b>' : '');
+      else if (c.status === 'passLo' && c.hi) tip = '已過低標，還差 <b>' + money(c.hi - c.month) + '</b> 到高標';
+      else if (c.status === 'above') tip = '超過高標 <b>' + money(c.month - c.hi) + '</b>';
+      let bar = '';
+      if (c.target || c.hi) {
+        const max = Math.max(c.hi * 1.12, c.target * 1.25, c.month, 1);
+        const mk = function (v, t) { return v ? '<em style="left:' + (v / max * 100) + '%;"><u>' + t + ' ' + wan_(v) + '</u></em>' : ''; };
+        const exp = c.light && c.light.expected && c.status !== 'passLo' && c.status !== 'above' ? '<s style="left:' + (c.light.expected / max * 100) + '%;"></s>' : '';
+        bar = '<div class="dl2-cb"><i style="width:' + Math.min(c.month / max * 100, 100) + '%"></i>' + exp + mk(c.target, '低標') + mk(c.hi, '高標') + '</div>';
+      }
+      return '<div class="dl2-cs"><div class="dl2-csh"><div><span class="dl2-lab">當日消耗（非手術）</span> <b>' + money(c.day) + '</b>' +
+        '<span class="row-meta">　當月累計 <b>' + money(c.month) + '</b>' + (c.target ? '・低標 ' + pc(c.month, c.target) + '%' : '') + (c.hi ? '・高標 ' + pc(c.month, c.hi) + '%' : '') +
+        (!c.target && !c.hi ? '・還沒設定店消耗低標／高標' : '') + (testing ? '　<span class="pay-tag">🔒 測試中</span>' : '') + '</span></div>' +
+        (st ? '<span class="dl2-st" style="color:' + st[2] + ';"><i style="background:' + st[2] + ';"></i>' + esc(String(st[0]).replace(/^\S+\s/, '')) + '</span>' : '') + '</div>' +
+        bar + (tip ? '<div class="row-meta">' + tip + '</div>' : '') + '</div>';
+    }
     function renderDaily_(r) {
       const card = document.getElementById('dailyCard');
       if (!card) return;
@@ -7205,7 +7473,7 @@
         return keys.map(function (k) { return k + ' ' + money(x.pay[k] || 0); }).join('｜') + (x.pending ? '｜付款方式未填 ' + money(x.pending) : '');
       };
       const block = function (x, title) {
-        return '<div class="sub-panel" style="margin:8px 0 0;">' + (title ? '<b>' + esc(title) + '</b><br>' : '') +
+        return dl2Block_(x, title, r, x === r.total) + '<div class="sub-panel ui1-only" style="margin:8px 0 0;">' + (title ? '<b>' + esc(title) + '</b><br>' : '') +
           '當日營收 <b style="font-size:18px;">' + money(x.revenue) + '</b>' +
           '<div class="row-meta">' + payLine(x) + '</div>' +
           '<div style="margin-top:4px;">新客 <b>' + x.newToday + '</b> 位｜新客成交 <b>' + x.dealToday + (x.onlineToday ? '＋' + x.onlineToday + '</b>（線上成交）' : '</b>') + '</div>' +
