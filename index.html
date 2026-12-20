@@ -587,6 +587,75 @@
       body.ui2 .hm > div:hover { transform: rotateX(4deg) rotateY(-5deg) translateY(-2px); }
     }
     @media (prefers-reduced-motion: reduce) { body.ui2 .kt:hover, body.ui2 .hm > div:hover { transform: none; } }
+      /* ==================== 🎨 v59.1：全頁咖啡金、emoji 收起來 ==================== */
+    .av, .si, .fx-wave { display: none; }
+    body.ui2 .fx-wave { display: block; }
+    body.ui2 .emo { display: none; }
+    body.ui2 .emo-r, body.ui2 .emo-o, body.ui2 .emo-y, body.ui2 .emo-g, body.ui2 .emo-b, body.ui2 .emo-n, body.ui2 .emo-k {
+      display: inline-block; font-size: 0; width: 8px; height: 8px; border-radius: 50%; margin: -2px 6px 0 1px; vertical-align: middle; }
+    body.ui2 .emo-r { background: #B54A36; } body.ui2 .emo-o { background: #C77A3A; } body.ui2 .emo-y { background: #C9962E; }
+    body.ui2 .emo-g { background: #3F7A5C; } body.ui2 .emo-b { background: #4C6E8A; } body.ui2 .emo-n { background: #CFC7BC; } body.ui2 .emo-k { background: #2A2119; }
+    body.ui2 .emo-ok, body.ui2 .emo-x, body.ui2 .emo-w, body.ui2 .emo-s, body.ui2 .emo-q { display: inline-block; font-size: 0; margin-right: 5px; vertical-align: 0; }
+    body.ui2 .emo-ok::before { content: "✓"; font-size: 13px; font-weight: 800; color: #3F7A5C; }
+    body.ui2 .emo-x::before { content: "✕"; font-size: 12px; font-weight: 800; color: #A9523C; }
+    body.ui2 .emo-s::before { content: "★"; font-size: 12px; color: #C9A66B; }
+    body.ui2 .emo-w::before, body.ui2 .emo-q::before { display: inline-grid; place-items: center; width: 12px; height: 12px; border: 1.5px solid #B08236; border-radius: 50%;
+      font-size: 9px; font-weight: 900; color: #B08236; line-height: 1; vertical-align: -1px; }
+    body.ui2 .emo-w::before { content: "!"; } body.ui2 .emo-q::before { content: "?"; }
+    /* 卡片、標題、按鈕、輸入框 */
+    body.ui2 { color: #1C1A18; }
+    body.ui2 .card { background: #fff; border: 1px solid #ECE6DE; border-radius: 14px; box-shadow: 0 1px 2px rgba(40, 28, 15, .03); }
+    body.ui2 .section-title { font-weight: 700; letter-spacing: .5px; color: #1C1A18; }
+    body.ui2 .group-title { font-size: 14.5px; font-weight: 700; color: #3A3128; }
+    body.ui2 .group-title::before { content: ""; width: 3px; height: 14px; border-radius: 2px; background: linear-gradient(180deg, #E2C48A, #9C7A4E); margin-right: 2px; }
+    body.ui2 .link-btn { color: #8C6B43; }
+    body.ui2 button.primary-btn { background: linear-gradient(180deg, #2A2119 0%, #14100D 100%); color: #F1DCAE; box-shadow: 0 8px 20px -8px rgba(20, 16, 13, .55); border: 1px solid rgba(201, 166, 107, .35); }
+    body.ui2 button.primary-btn:disabled { background: #CBC2B6; color: #fff; border-color: transparent; }
+    body.ui2 .mini-btn { background: #fff; color: #4A4339; border: 1px solid #E6E0D8; }
+    body.ui2 .mini-btn.grey { background: #F6F3EF; color: #857C72; border-color: #EEE9E2; }
+    body.ui2 .mini-btn.brown { background: linear-gradient(180deg, #2A2119, #14100D); color: #F1DCAE; border-color: transparent; }
+    body.ui2 .add-item-btn { background: #fff; border: 1px dashed #CDB58A; color: #6B5440; }
+    body.ui2 .add-item-btn.back-me { background: transparent !important; color: #6B5440 !important; border: 1px solid #D9C7A6; font-weight: 600; }
+    body.ui2 .add-item-btn.back-me:hover { background: #fff !important; }
+    body.ui2 .done-bar { background: #F7F1E6; color: #4A4339; border-left: 3px solid #C9A66B; }
+    body.ui2 input:focus, body.ui2 select:focus, body.ui2 textarea:focus { border-color: #C9A66B; box-shadow: 0 0 0 3px rgba(201, 166, 107, .18); }
+    body.ui2 .row-item.care-late { background: #FBF0EC; }
+    body.ui2 .perf-head { color: #857C72; }
+    /* 集團／各店切換：一整條，選到的黑底金字 */
+    body.ui2 .perf-seg { display: inline-flex !important; flex-wrap: wrap; gap: 0; background: #fff; border: 1px solid #E6E0D8; border-radius: 10px; overflow: hidden; padding: 0; }
+    body.ui2 .perf-seg .mini-btn { margin: 0; border: none; border-right: 1px solid #EEE9E2; border-radius: 0; background: transparent; color: #857C72; padding: 9px 16px; font-weight: 600; }
+    body.ui2 .perf-seg .mini-btn:last-child { border-right: none; }
+    body.ui2 .perf-seg .mini-btn:not(.grey) { background: linear-gradient(180deg, #2A2119, #14100D); color: #F1DCAE; }
+    /* 進度條：咖啡到金 */
+    body.ui2 .pbar > i, body.ui2 .progress > div, body.ui2 .hbar-row .hb-track div { background: linear-gradient(90deg, #2A2018, #8C6B43 70%, #C9A66B); }
+    body.ui2 .pbar > b { background: #C9A66B; }
+    body.ui2 .chart .bar.has { background: linear-gradient(180deg, #C9A66B, #5A4530); }
+    body.ui2 .chart .bar.today { background: linear-gradient(180deg, #F1DCAE, #B48A5A); }
+    body.ui2 .tr-legend i.dash { background: repeating-linear-gradient(90deg, #B7AA98 0 5px, transparent 5px 9px); }
+    /* 第一張數字卡（累計營收）＝深色主卡 */
+    body.ui2 .fx-wave { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 62%; opacity: .8; pointer-events: none; z-index: 0;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 60%); mask-image: linear-gradient(180deg, transparent 0%, #000 60%); }
+    body.ui2 .k4 > .kt:first-child { position: relative; overflow: hidden; color: #E9DCC6; border: 1px solid rgba(201, 166, 107, .35);
+      background: radial-gradient(120% 120% at 100% 0%, rgba(201, 166, 107, .28), transparent 55%), linear-gradient(135deg, #0F0C0A 0%, #221A13 55%, #3B2C1E 100%); }
+    body.ui2 .k4 > .kt:first-child .fx-wave { opacity: .5; height: 45%; }
+    body.ui2 .k4 > .kt:first-child > :not(.fx-wave) { position: relative; z-index: 1; }
+    body.ui2 .k4 > .kt:first-child .kl, body.ui2 .k4 > .kt:first-child .ks { color: #B7A78F; }
+    body.ui2 .k4 > .kt:first-child .ks b { color: #F1DCAE; }
+    body.ui2 .k4 > .kt:first-child .kv { background: linear-gradient(180deg, #FFF1D0 0%, #E2C48A 45%, #A9824F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    body.ui2 .k4 > .kt:first-child .pbar { background: rgba(255, 255, 255, .10); }
+    body.ui2 .k4 > .kt:first-child .pbar > i { background: linear-gradient(90deg, #9C7A4E, #E2C48A); }
+    body.ui2 .k4 > .kt:first-child .pbar > b { background: #FFF1D0; }
+    body.ui2 .k4 > .kt:first-child .up { color: #BFE3C9; } body.ui2 .k4 > .kt:first-child .down { color: #F6C2B4; }
+    body.ui2 .kt .kl { font-weight: 600; color: #857C72; }
+    body.ui2 .kt .kv { color: #1C1A18; }
+    /* 人員表：金框頭像 */
+    body.ui2 .st-table .av { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; margin-right: 10px; vertical-align: middle;
+      background: linear-gradient(145deg, #2C2219, #120E0B); color: #E2C48A; font-weight: 700; font-size: 12.5px; box-shadow: inset 0 0 0 1px rgba(201, 166, 107, .4); }
+    body.ui2 .st-table th { background: #FAF7F2; color: #968C80; border-bottom: 1px solid #F0EBE4; }
+    body.ui2 .st-table td { border-bottom-color: #F5F1EC; }
+    body.ui2 .st-table tr.click:hover td { background: #FBF7F0; }
+    body.ui2 .side-sub .si { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; margin-right: 8px; opacity: .85; }
+    body.ui2 .side-sub .sb { background: #A9523C; }
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1082,7 +1151,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.0<span id="verNote" style="display:none;">（新版面改成黑咖啡金、左上角 NS 立體 Logo 和會閃的星星）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.1<span id="verNote" style="display:none;">（新版面全頁改黑咖啡金、拿掉 emoji）</span></div>
   </div>
 
   <script>
@@ -1102,7 +1171,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v59.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v59.1';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -1411,6 +1480,7 @@
         b.textContent = on ? '👁 用舊版看看（同仁 ' + open.replace(/-/g, '/') + ' 前看到的樣子）' : '✨ 回到新版面';
       }
       sideSync_();
+      try { if (window.emoSync_) emoSync_(); } catch (e) {}
     }
     function toggleUi_() {
       let old = false;
@@ -5389,12 +5459,12 @@
       const last = cum.length - 1;
       const area = last > 0 ? '<polygon fill="rgba(44,110,106,0.10)" points="' + x(0).toFixed(1) + ',' + yv(0).toFixed(1) + ' ' + pts(cum) + ' ' + x(last).toFixed(1) + ',' + yv(0).toFixed(1) + '"/>' : '';
       const gap = exp.length ? cum[last] - exp[last] : 0;
-      return '<div class="tr-legend"><span><i style="background:#215F5B;"></i>實際累計（' + esc(d.scopeLabel) + '）</span>' +
+      return '<div class="tr-legend"><span><i style="background:#A9824F;"></i>實際累計（' + esc(d.scopeLabel) + '）</span>' +
         (exp.length ? '<span><i class="dash"></i>應達進度（目標 ' + wan_(tr.target) + '）</span>' : '<span>還沒設目標，只畫實際累計</span>') + '</div>' +
         '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;" role="img" aria-label="本月累計業績折線圖">' + g + area +
         (exp.length ? '<polyline fill="none" stroke="#B0732E" stroke-width="2" stroke-dasharray="6 5" points="' + pts(exp) + '"/>' : '') +
-        '<polyline fill="none" stroke="#215F5B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="' + pts(cum) + '"/>' +
-        '<circle cx="' + x(last).toFixed(1) + '" cy="' + yv(cum[last]).toFixed(1) + '" r="4" fill="#215F5B"/></svg>' +
+        '<polyline fill="none" stroke="#A9824F" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="' + pts(cum) + '"/>' +
+        '<circle cx="' + x(last).toFixed(1) + '" cy="' + yv(cum[last]).toFixed(1) + '" r="4" fill="#1C1612" stroke="#C9A66B" stroke-width="2"/></svg>' +
         (exp.length ? '<div class="hint" style="margin-top:4px;">到 ' + mo + '/' + up + '：實際 ' + money(cum[last]) + '，應達 ' + money(exp[last]) + '，' +
           (gap >= 0 ? '<span class="up">超前 ' + money(gap) + '</span>' : '<span class="down">落後 ' + money(-gap) + '</span>') + '</div>' : '');
     }
@@ -5406,7 +5476,7 @@
           const tg = p.target, pct = pctOf_(p.s, tg.total), lw = p.lights && p.lights.worst;
           const cls = (p.canView ? 'click' : '') + (lw === 3 ? ' lag-red' : lw === 2 ? ' lag-yellow' : '');
           return '<tr class="' + cls + '"' + (p.canView ? ' data-name="' + esc(p.name) + '" onclick="switchViewAs(this.dataset.name)"' : '') + '>' +
-            '<td class="l"><b>' + (i + 1) + '. ' + esc(p.name) + '</b>' + (d.dept || !p.dept ? '' : '<span class="dept-tag">' + esc(p.dept) + '</span>') + (p.left ? LEFT_TAG : '') +
+            '<td class="l"><span class="av">' + esc(String(p.name || '').trim().charAt(0)) + '</span><b>' + (i + 1) + '. ' + esc(p.name) + '</b>' + (d.dept || !p.dept ? '' : '<span class="dept-tag">' + esc(p.dept) + '</span>') + (p.left ? LEFT_TAG : '') +
               (p.wl ? '<div class="row-meta" style="color:#3E5A6E;">🏋️ 減重 ' + money(p.wl.s) + '（額外抽成）</div>' : '') + '</td>' +
             '<td class="num">' + money(p.s) + '</td>' +
             '<td>' + (tg.total ? pbar_(pct, expPct_(p.lights && p.lights.total, tg.total)) + '<div class="row-meta">' + pct + '%　目標 ' + wan_(tg.total) + '</div>' : '<span class="row-meta">未設目標</span>') + '</td>' +
@@ -5418,6 +5488,31 @@
         }).join('') : '<tr><td colspan="8" class="l"><span class="row-meta">這個月還沒有業績資料。</span></td></tr>') + '</tbody></table>';
     }
     // 電腦版左側：目前分頁底下列出子選單（跟內容上方的按鈕列同步）
+    // 左側子選單的細線條圖示（新版面用，取代 emoji）
+    const SIDE_IC = {
+      users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/>',
+      target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+      drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+      inbox: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+      file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+      cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+      chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+      list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".8"/><circle cx="3.5" cy="12" r=".8"/><circle cx="3.5" cy="18" r=".8"/>',
+      mega: '<path d="M3 10v4h4l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+      down: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/>',
+      check: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12.5l3 3 5-6"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+      pulse: '<path d="M2 12h4l3-7 4 14 3-7h6"/>',
+      folder: '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+      dot: '<circle cx="12" cy="12" r="2.2"/>'
+    };
+    const SIDE_IC_K = { perf: { cust: 'users', detail: 'list', act: 'target', cons: 'drop', rep: 'file', today: 'cal', people: 'users', ana: 'chart', todo: 'inbox', mkt: 'mega' },
+      admin: { imp: 'down', todo: 'check', tgt: 'target', set: 'gear', sys: 'pulse', rare: 'folder' } };
+    function sideIc_(k) {
+      const tab = document.getElementById('tabAdmin').classList.contains('active') ? 'admin' : 'perf';
+      const n = (SIDE_IC_K[tab] || {})[k] || 'dot';
+      return '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + SIDE_IC[n] + '</svg>';
+    }
     function sideSync_() {
       try { navSelApply_(); } catch (e) {}
       let box = document.getElementById('sideSub');
@@ -5435,7 +5530,7 @@
         }
         const sel = navSel[navSelKey_()] === b.dataset.k;
         return '<button type="button" class="' + (b.classList.contains('on') ? 'on' : '') + (sel ? ' sel' : '') + '" data-k="' + esc(b.dataset.k) + '" onclick="' +
-          (tabBtn === 'perf' ? 'pgJump_' : 'agJump_') + '(this.dataset.k)"><span class="sn">' + esc(b.textContent) + '</span>' + badge + '</button>';
+          (tabBtn === 'perf' ? 'pgJump_' : 'agJump_') + '(this.dataset.k)"><span class="sn">' + sideIc_(b.dataset.k) + esc(b.textContent) + '</span>' + badge + '</button>';
       }).join('');
     }
 
@@ -5447,7 +5542,7 @@
         '<button class="link-btn" onclick="loadPerf()">重新整理</button></div>';
       // 集團主管／管理員：一鍵切換集團或各店（各店畫面＝那家店的店主管視角）
       if (perfUser.group && perfUser.branches && perfUser.branches.length) {
-        html += '<div class="jump-links" style="margin:0 0 12px;">' +
+        html += '<div class="jump-links perf-seg" style="margin:0 0 12px;">' +
           '<button type="button" class="mini-btn ' + (d.scope ? 'grey' : '') + '" onclick="switchViewAs(\'__team__\')">📊 集團</button>' +
           perfUser.branches.map(function (b) {
             return '<button type="button" class="mini-btn ' + (d.scope === b ? '' : 'grey') + '" data-b="' + esc(b) + '" ' +
@@ -5457,7 +5552,7 @@
           '</b>」：業績、人員、目標、承接申請、待承接顧客、月報都只計算這家店。</div>';
       }
 
-      html += '<button type="button" class="add-item-btn" style="margin:0 0 14px; background:var(--secondary-light); color:#4C6142;" ' +
+      html += '<button type="button" class="add-item-btn back-me" style="margin:0 0 14px; background:var(--secondary-light); color:#4C6142;" ' +
         'onclick="switchViewAs(perfUser.name)">👤 回到我的畫面（我自己的業績）</button>';
 
       html += '<div class="card visible"><div class="row-2" style="align-items:end;">' +
@@ -7532,6 +7627,59 @@
   </script>
   <!-- ==================== 🎨 v59 改版 B 動態效果：只有 body.ui2 才會啟動 ==================== -->
   <script>
+    // 新版面：畫面上的 emoji 全部收起來（只是藏起來，切回舊版會再出現）；有意義的燈號換成小色點／細線符號
+    (function () {
+      const RE = /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:\uFE0F|\u200D(?:\p{Emoji_Presentation}|\p{Extended_Pictographic})\uFE0F?|[\u{1F3FB}-\u{1F3FF}])*[ \u3000]*/gu;
+      const KIND = { '🔴': 'r', '🟠': 'o', '🟡': 'y', '🟢': 'g', '🔵': 'b', '⚪': 'n', '⚫': 'k', '✅': 'ok', '✔': 'ok', '☑': 'ok', '❌': 'x', '✖': 'x', '❎': 'x', '⛔': 'x', '🚫': 'x',
+        '⚠': 'w', '❗': 'w', '❕': 'w', '‼': 'w', '⭐': 's', '🌟': 's', '❓': 'q', '❔': 'q' };
+      const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, SELECT: 1, NOSCRIPT: 1, CANVAS: 1 };
+      const on = function () { return document.body && document.body.classList.contains('ui2'); };
+      function kindOf(m) { const c = Array.from(m)[0]; return KIND[c] || ''; }
+      function wrap(t) {
+        const p = t.parentNode, s = t.nodeValue;
+        if (!p || !s || SKIP[p.nodeName] || (p.classList && p.classList.contains('emo')) || p.isContentEditable || p.namespaceURI === 'http://www.w3.org/2000/svg') return;
+        RE.lastIndex = 0; if (!RE.test(s)) return;
+        RE.lastIndex = 0;
+        const frag = document.createDocumentFragment(); let last = 0, m;
+        while ((m = RE.exec(s))) {
+          if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+          const sp = document.createElement('span'); const k = kindOf(m[0]);
+          sp.className = 'emo' + (k ? ' emo-' + k : ''); sp.textContent = m[0]; frag.appendChild(sp); last = m.index + m[0].length;
+        }
+        if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+        p.replaceChild(frag, t);
+      }
+      function walk(root) {
+        if (!root) return;
+        if (root.nodeType === 3) return wrap(root);
+        if (root.nodeType !== 1 || SKIP[root.nodeName]) return;
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), list = [];
+        let n; while ((n = w.nextNode())) list.push(n);
+        list.forEach(wrap);
+        if (root.querySelectorAll) root.querySelectorAll('option[value]').forEach(opt);
+        if (root.nodeName === 'OPTION') opt(root);
+      }
+      function opt(o) {           // 下拉選單選項不能放樣式，有 value 的才直接拿掉 emoji，原文字留著切回舊版用
+        if (o.dataset.emo !== undefined || !o.hasAttribute('value')) return;
+        RE.lastIndex = 0; const s = o.textContent; if (!RE.test(s)) return;
+        o.dataset.emo = s; RE.lastIndex = 0; o.textContent = s.replace(RE, '').trim();
+      }
+      window.emoSync_ = function () {
+        if (on()) walk(document.body);
+        else document.querySelectorAll('option[data-emo]').forEach(function (o) { const s = o.dataset.emo; delete o.dataset.emo; o.textContent = s; });
+      };
+      new MutationObserver(function (ms) {
+        if (!on()) return;
+        ms.forEach(function (m) {
+          if (m.type === 'characterData') return wrap(m.target);
+          m.addedNodes.forEach(walk);
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', emoSync_); else emoSync_();
+    })();
+  </script>
+
+  <script>
     // 1) 主卡（.hero）底部的金色光點波浪：用 2D canvas，畫面多張卡也不吃顯示卡
     (function () {
       const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7560,7 +7708,7 @@
       }
       function scan() {
         if (!document.body.classList.contains('ui2')) return;
-        document.querySelectorAll('.hero').forEach(function (el) {
+        document.querySelectorAll('.hero, .k4 > .kt:first-child').forEach(function (el) {
           if (el.querySelector(':scope > .fx-wave')) return;
           const cv = document.createElement('canvas'); cv.className = 'fx-wave'; el.insertBefore(cv, el.firstChild); cvs.add(cv); draw(cv, 2.2);
         });
