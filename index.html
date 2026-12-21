@@ -1461,7 +1461,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.6<span id="verNote" style="display:none;">（轉療程抵扣算進付清）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.7<span id="verNote" style="display:none;">（抵扣單算付清、12 月去年同期）</span></div>
   </div>
 
   <script>
@@ -1481,7 +1481,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v59.6';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v59.7';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
