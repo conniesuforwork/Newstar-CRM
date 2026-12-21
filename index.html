@@ -955,6 +955,17 @@
     .yoy-s { font-size: 12px; color: var(--text-muted); }
     .yoy-line { margin-bottom: 4px; font-weight: 600; }
     body.ui2 .k4 > .kt:first-child .yoy-n { color: #B7A78F; }
+    .act-unpaid-h { margin: 10px 0 2px; font-size: 13px; font-weight: 700; color: #8A6A2F; }
+    .act-meta { display: grid; gap: 6px; margin: 2px 0 10px; font-size: 13.5px; color: #6B6157; }
+    .act-meta > div { display: flex; gap: 10px; align-items: baseline; }
+    .act-meta-l { flex: none; font-size: 12px; font-weight: 700; color: #968C80; background: #F4EFE8; border-radius: 5px; padding: 1px 7px; }
+    .act-meta-v { flex: 1; min-width: 0; line-height: 1.8; }
+    .act-meta-v b { color: #3A3128; }
+    .act-camp { display: inline-flex; align-items: baseline; gap: 6px; margin: 0 14px 2px 0; font-weight: 600; color: #3A3128; }
+    .act-camp small { font-size: 12px; font-weight: 500; color: #968C80; }
+    /* 頁面很短時，底下不要露出白色 */
+    html:has(body.ui2) { background: #FBF8F2; }
+    @media (min-width: 1024px) { body.ui2 { background: #FBF8F2; } body.ui2 .app-frame { min-height: 100vh; } }
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1450,7 +1461,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.4<span id="verNote" style="display:none;">（刀表依診所加顏色）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.5<span id="verNote" style="display:none;">（活動組數改成付清才算）</span></div>
   </div>
 
   <script>
@@ -1470,7 +1481,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v59.4';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v59.5';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -3686,7 +3697,7 @@
 
 
     // ==================== 🎯 活動組數 ====================
-    const ACT_ZONE = { below: ['🔴', '-1千', 'below'], safe: ['🟢', '安全：不加不扣', 'safe'], hiShort: ['🟢', '組數到了，組數業績未滿', 'safe'], above: ['🏆', '+2千', 'above'] };
+    const ACT_ZONE = { below: ['🔴', '未達低標', 'below'], safe: ['🟢', '已達低標', 'safe'], hiShort: ['🟢', '組數已達高標，組數業績未滿', 'safe'], above: ['🏆', '達高標', 'above'] };
     function actZoneTag_(z, hiAmt) {
       const t = ACT_ZONE[z];
       if (!t) return '';
@@ -3701,7 +3712,7 @@
     function actItemHtml_(x, withStaff) {
       return '<div class="row-item" style="padding:8px 0;"><div><b>' + esc(x.day.slice(5).replace('-', '/')) + '　' + (withStaff ? esc(withStaff) + ' → ' : '') + esc(x.cust || '（未填姓名）') + '</b>' + actCampTag_(x.camp) +
         (x.early ? '<span class="act-early">' + Number(x.early.slice(5)) + ' 月預收</span>' : '') + '</div>' +
-        '<div class="row-meta">' + esc(x.plan) + '　' + money(Math.abs(x.value) / Math.abs(x.k || 1)) + '　<b>' + (x.k < 0 ? '退費 ' : '') + '×' + Math.abs(x.k) + ' 組</b>' + (x.deposit ? '（訂金單）' : '') +
+        '<div class="row-meta">' + esc(x.plan) + '　' + money(Math.abs(x.value) / Math.abs(x.k || 1)) + '　<b>' + (x.k < 0 ? '退費 ' : '') + '×' + Math.abs(x.k) + ' 組</b>' + (x.deposit ? '（分次付清' + (x.firstPay ? '，' + esc(x.firstPay.slice(5).replace('-', '/')) + ' 開始付' : '') + '）' : '') +
         (x.how !== '自動' ? '　✍️ ' + esc(x.how) : '') +
         (x.lines.length > 1 || /回娘家/.test(x.camp) ? '<br>拆帳：' + x.lines.map(function (l) { return esc(l.item) + ' ' + Number(l.total).toLocaleString(); }).join('＋') : '') + '</div></div>';
     }
@@ -3715,7 +3726,14 @@
         (up.length ? '<div class="group-title">接下來的活動</div>' + up.map(function (c) {
           return '<div class="sub-row" style="padding-left:0;"><span>' + esc(c.name) + '</span><span class="row-meta">' + d(c.from) + '～' + d(c.to) + '</span></div>';
         }).join('') : '') +
-        (r.hi ? '<div class="hint">規則：' + r.lo + ' 組以下 -1千；' + r.hi + ' 組以上＋組數業績 ' + Math.round(r.hiAmt / 10000) + ' 萬 +2千。</div>' : '') + '</div>';
+        (r.hi ? '<div class="hint">標準：低標 ' + r.lo + ' 組（' + r.lo + ' 組以下＝未達低標）；高標 ' + r.hi + ' 組＋組數業績 ' + Math.round(r.hiAmt / 10000) + ' 萬。</div>' : '') + '</div>';
+    }
+    function actUnpaidHtml_(list) {
+      return list.map(function (u) {
+        return '<div class="row-item" style="padding:7px 0;"><div><b>' + esc(u.cust || '（未填姓名）') + '</b>' + actCampTag_(u.camp) + '</div>' +
+          '<div class="row-meta">' + esc(u.item) + '　已付 <b>' + money(u.paid) + '</b>／總額 ' + money(u.total) + '　還差 ' + money(u.total - u.paid) +
+          (u.first ? '　' + esc(u.first.slice(5).replace('-', '/')) + ' 開始付' : '') + '</div></div>';
+      }).join('');
     }
     function actPrefixNames_(r) {
       const n = (r.camps || []).filter(function (c) { return (c.type || 'prefix') === 'prefix'; }).map(function (c) { return c.name; });
@@ -3743,22 +3761,27 @@
       const needN = Math.max(r.hi - r.n, 0), needAmt = Math.max(r.hiAmt - r.amt, 0);
       const camps = r.camps.map(function (c) { return '<div><div class="l">' + esc(c.name.replace('電音波舊客', '')) + '</div><div class="v">' + (r.byCamp[c.name] || 0) + ' 組</div></div>'; }).join('');
       let h = '<div class="card visible hero"><div class="label">🎯 ' + Number(r.month.slice(5)) + ' 月活動組數</div>' +
-        '<div class="big">' + r.n + ' 組' + (r.waitFin ? '<span class="act-wait">＋待定</span>' : '') + '</div>' +
+        '<div class="big">' + r.n + ' 組' + (r.waitFin || r.unpaid ? '<span class="act-wait">＋待定</span>' : '') + '</div>' +
         '<div class="hm" style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0 4px;">' +
           '<div><div class="l">組數業績</div><div class="v">' + money(r.amt) + '</div></div>' +
-          '<div><div class="l">距離 ' + r.hi + ' 組</div><div class="v">' + (needN ? '還差 ' + needN + ' 組' : '已達成 ✓') + '</div></div>' + camps + '</div>' +
+          '<div><div class="l">距離高標 ' + r.hi + ' 組</div><div class="v">' + (needN ? '還差 ' + needN + ' 組' : '已達成 ✓') + '</div></div>' + camps + '</div>' +
         '<div style="position:relative; height:10px; border-radius:5px; background:rgba(255,255,255,0.22); margin:24px 0 26px;">' +
           '<div style="position:absolute; left:0; top:0; bottom:0; width:' + pct + '%; border-radius:5px; background:linear-gradient(90deg,#E6CB93,#CDAA6A);"></div>' +
-          '<div style="position:absolute; left:' + lo + '%; top:-6px; bottom:-6px; width:2px; background:#FFF8EC;"><span style="position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:11.5px; white-space:nowrap;">' + r.lo + ' 組（-1千）</span></div>' +
-          '<div style="position:absolute; left:' + hi + '%; top:-6px; bottom:-6px; width:2px; background:#FFF8EC;"><span style="position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:11.5px; white-space:nowrap;">' + r.hi + ' 組（+2千）</span></div></div>' +
+          '<div style="position:absolute; left:' + lo + '%; top:-6px; bottom:-6px; width:2px; background:#FFF8EC;"><span style="position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:11.5px; white-space:nowrap;">' + r.lo + ' 組（低標）</span></div>' +
+          '<div style="position:absolute; left:' + hi + '%; top:-6px; bottom:-6px; width:2px; background:#FFF8EC;"><span style="position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:11.5px; white-space:nowrap;">' + r.hi + ' 組（高標）</span></div></div>' +
         '<div style="margin-bottom:6px;">' + actZoneTag_(r.zone, r.hiAmt) + '</div>' +
         '<div class="hint" style="color:inherit; opacity:0.88;">' +
-          (r.zone === 'above' ? '🎉 已經拿到 +2千！' : '要拿 +2千：' + (needN ? '再 <b>' + needN + ' 組</b>' : '組數已達成') + (needAmt ? '，組數業績再 <b>' + money(needAmt) + '</b>（要滿 ' + (r.hiAmt / 10000) + ' 萬）' : '，組數業績也達標') + '<br>') +
-          '只算訂金／全額，尾款不重複算；以財務拆帳為準' + (r.lastFin ? '（拆帳匯入到 ' + esc(r.lastFin.slice(5).replace('-', '/')) + '）' : '') +
+          (r.zone === 'above' ? '🎉 已達高標！' : '要達高標：' + (needN ? '再 <b>' + needN + ' 組</b>' : '組數已達成') + (needAmt ? '，組數業績再 <b>' + money(needAmt) + '</b>（須滿 ' + (r.hiAmt / 10000) + ' 萬）' : '，組數業績也達標') + '<br>') +
+          '付清才算組數（先付訂金的，付清那天才算）；以財務拆帳為準' + (r.lastFin ? '（拆帳匯入到 ' + esc(r.lastFin.slice(5).replace('-', '/')) + '）' : '') +
           (r.pending ? '<br>⚠️ 有 ' + r.pending + ' 筆金額對不上方案，等主管確認後才會算進來' : '') + '</div>' +
-          (r.waitFin ? '<div class="act-wait-box">⏳ <b>待定</b>：還有 <b>' + r.waitFin + ' 張單</b>等財務拆帳。' + esc(actPrefixNames_(r)) + '要等拆帳匯入後才認得，上面是目前已確定的組數，之後可能還會增加。</div>' : '') + '</div>';
+          (r.waitFin || r.unpaid ? '<div class="act-wait-box">⏳ <b>待定</b>：' +
+            (r.unpaid ? '<b>' + r.unpaid.n + ' 筆</b>活動品項已收訂金、還沒付清，付清那天才會算組數。' : '') +
+            (r.waitFin ? (r.unpaid ? '<br>' : '') + '還有 <b>' + r.waitFin + ' 張單</b>等財務拆帳，' + esc(actPrefixNames_(r)) + '要等拆帳匯入後才認得。' : '') +
+            '上面是目前已確定的組數，之後可能還會增加。</div>' : '') + '</div>';
       h += '<div class="card visible"><div class="section-title">📋　本月活動明細</div>' +
-        (r.list.length ? r.list.map(function (x) { return actItemHtml_(x); }).join('') : '<div class="empty">這個月還沒有活動成交（財務拆帳匯入後會更新）。</div>') + '</div>';
+        (r.list.length ? r.list.map(function (x) { return actItemHtml_(x); }).join('') : '<div class="empty">這個月還沒有付清的活動（財務拆帳匯入後會更新）。</div>') + '</div>';
+      if (r.unpaid && r.unpaid.list.length) h += '<div class="card visible"><div class="section-title">⏳　已收訂金、還沒付清<span class="count-pill">' + r.unpaid.n + '</span></div>' +
+        '<div class="hint" style="margin-top:0;">活動期間內付清才算組數。</div>' + actUnpaidHtml_(r.unpaid.list) + '</div>';
       box.innerHTML = h;
       actGroupShow_(true);
     }
@@ -3781,10 +3804,15 @@
       const pend = r.pending.filter(function (x) { return !x.done; });
       let h = '<div class="card visible"><div class="section-title">🎯　活動組數（' + Number(r.month.slice(5)) + ' 月）' +
         (pend.length ? '<span class="count-pill red">待確認 ' + pend.length + '</span>' : '') + '</div>' +
-        '<div class="hint" style="margin-top:0;">活動：' + r.camps.map(function (c) { return esc(c.name) + '（' + c.from.slice(5).replace('-', '/') + '～' + c.to.slice(5).replace('-', '/') +
-          ((c.branches || []).length ? '・限' + c.branches.map(function (b) { return esc(String(b).replace('診所', '')); }).join('／') : '') + (c.countMonth ? '・含預收' : '') + '）'; }).join('、') +
-        '。' + r.lo + ' 組以下 -1千；' + r.hi + ' 組以上＋組數業績 ' + (r.hiAmt / 10000) + ' 萬 +2千。以財務拆帳為準' + (r.lastFin ? '（匯入到 ' + esc(r.lastFin.slice(5).replace('-', '/')) + '）' : '') + '。點人員看明細。</div>' +
-        (r.waitFinTotal ? '<div class="act-wait-box">⏳ <b>' + esc(actPrefixNames_(r)) + '</b>要等財務拆帳匯入後才會算。目前還有 <b>' + r.waitFinTotal + ' 張單</b>還沒拆帳，表格裡標「待定」的人，組數之後可能會增加。</div>' : '') +
+        '<div class="act-meta"><div><span class="act-meta-l">活動</span><span class="act-meta-v">' + r.camps.map(function (c) {
+            return '<span class="act-camp">' + esc(c.name) + '<small>' + c.from.slice(5).replace('-', '/') + '～' + c.to.slice(5).replace('-', '/') +
+              ((c.branches || []).length ? '・限' + c.branches.map(function (b) { return esc(String(b).replace('診所', '')); }).join('／') : '') + (c.countMonth ? '・含預收' : '') + '</small></span>'; }).join('') + '</span></div>' +
+          '<div><span class="act-meta-l">標準</span><span class="act-meta-v">低標 <b>' + r.lo + ' 組</b>（' + r.lo + ' 組以下＝未達低標）　高標 <b>' + r.hi + ' 組</b>＋組數業績須滿 <b>' + (r.hiAmt / 10000) + ' 萬</b></span></div>' +
+          '<div><span class="act-meta-l">資料</span><span class="act-meta-v">付清才算組數，以財務拆帳為準' + (r.lastFin ? '（匯入到 ' + esc(r.lastFin.slice(5).replace('-', '/')) + '）' : '') + '；點人員看明細</span></div></div>' +
+        (r.waitFinTotal || r.unpaidTotal ? '<div class="act-wait-box">⏳ ' +
+          (r.unpaidTotal ? '<b>' + r.unpaidTotal + ' 筆</b>活動品項已收訂金、還沒付清，付清那天才算組數。' : '') +
+          (r.waitFinTotal ? (r.unpaidTotal ? '<br>' : '') + '<b>' + esc(actPrefixNames_(r)) + '</b>要等財務拆帳匯入後才會算，目前還有 <b>' + r.waitFinTotal + ' 張單</b>還沒拆帳。' : '') +
+          '表格裡標「待定」的人，組數之後可能會增加。</div>' : '') +
         '<table style="width:100%; border-collapse:collapse; font-size:14px; margin-top:6px;"><thead><tr style="background:#F4EDE1; color:#6E5D49;">' +
         '<th style="text-align:left; padding:8px;">諮詢師</th><th style="padding:8px;">組數</th><th style="padding:8px; min-width:110px;">進度</th><th style="padding:8px;">組數業績</th><th style="text-align:left; padding:8px;">狀態</th></tr></thead><tbody>' +
         (r.people.length ? r.people.map(function (p) {
@@ -3792,12 +3820,14 @@
           let row = '<tr style="cursor:pointer; border-bottom:1px solid #F3ECE1;' + (p.zone === 'below' ? ' background:#FCF1EE;' : '') + '" data-n="' + esc(p.name) + '" onclick="actToggle_(this.dataset.n)">' +
             '<td style="padding:9px 8px;"><b>' + esc(p.name) + '</b>' + (p.left ? LEFT_TAG : '') + ' <span class="row-meta">' + (actOpen[p.name] ? '▾' : '▸') + '</span>' +
               (p.pending ? '<div class="row-meta" style="color:#A8442F;">⚠️ 待確認 ' + p.pending + '</div>' : '') +
+              (p.unpaid ? '<div class="row-meta act-wait-t">⏳ 待付清：' + p.unpaid.n + ' 筆</div>' : '') +
               (p.waitFin ? '<div class="row-meta act-wait-t">⏳ 待定：' + p.waitFin + ' 張單等財務拆帳</div>' : '') + '</td>' +
-            '<td style="text-align:center;" class="num">' + p.n + (p.waitFin ? '<div><span class="act-wait">＋待定</span></div>' : '') + '</td>' +
+            '<td style="text-align:center;" class="num">' + p.n + (p.waitFin || p.unpaid ? '<div><span class="act-wait">＋待定</span></div>' : '') + '</td>' +
             '<td><div class="pbar" style="margin:4px 0;"><i style="width:' + w + '%"></i></div><div class="row-meta" style="text-align:right;">' + (p.n >= r.hi ? r.hi + ' 組 ✓' : p.n <= r.lo ? r.lo + ' 組以下' : '還差 ' + (r.hi - p.n) + ' 組') + '</div></td>' +
             '<td style="text-align:right;" class="num">' + money(p.amt) + '</td><td style="padding-left:8px;">' + actZoneTag_(p.zone, r.hiAmt) + '</td></tr>';
           if (actOpen[p.name]) row += '<tr><td colspan="5" style="padding:2px 10px 8px; background:#FBF8F2;">' +
-            (p.list.length ? p.list.map(function (x) { return actItemHtml_(x); }).join('') : '<div class="row-meta" style="padding:6px 0;">這個月還沒有活動成交。</div>') + '</td></tr>';
+            (p.list.length ? p.list.map(function (x) { return actItemHtml_(x); }).join('') : '<div class="row-meta" style="padding:6px 0;">這個月還沒有付清的活動。</div>') +
+            (p.unpaid && p.unpaid.list.length ? '<div class="act-unpaid-h">⏳ 已收訂金、還沒付清（' + p.unpaid.n + ' 筆）</div>' + actUnpaidHtml_(p.unpaid.list) : '') + '</td></tr>';
           return row;
         }).join('') : '<tr><td colspan="5" class="row-meta" style="padding:10px;">這個範圍沒有諮詢師。</td></tr>') + '</tbody></table></div>';
       if (r.pending.length) {
@@ -3852,9 +3882,9 @@
       if (!box || !actCfg) return;
       const c = actCfg;
       const inp = function (path, val, w, type) { return '<input' + (type ? ' type="' + type + '"' : '') + ' value="' + esc(val == null ? '' : val) + '" style="width:' + (w || 120) + 'px; padding:6px;" onchange="actSet_(\'' + path + '\', this.value)">'; };
-      let h = '<div class="hint" style="margin-top:0;">只算諮詢部。資料以財務拆帳為準：同一位諮詢師、同一位顧客、同一天的活動品項，用「總額」對照下面的價目表算組數（2 倍＝2 組）；對不上的會列在主管畫面的「待確認」。</div>' +
+      let h = '<div class="hint" style="margin-top:0;">只算諮詢部。<b>付清才算</b>：同一位顧客、同一個品項的收款加到總額那天＝付清日，付清日要在活動期間內，組數算在付清那個月。資料以財務拆帳為準：同一位諮詢師、同一位顧客、同一天的活動品項，用「總額」對照下面的價目表算組數（2 倍＝2 組）；對不上的會列在主管畫面的「待確認」。</div>' +
         '<div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:6px 0 10px;"><b>標準</b>' +
-        inp('lo', c.lo, 60, 'number') + ' 組以下 -1千　' + inp('hi', c.hi, 60, 'number') + ' 組以上＋組數業績 ' + inp('hiAmt', c.hiAmt, 100, 'number') + ' 元 +2千</div>';
+        '低標 ' + inp('lo', c.lo, 60, 'number') + ' 組（這個數字以下＝未達低標）　高標 ' + inp('hi', c.hi, 60, 'number') + ' 組＋組數業績 ' + inp('hiAmt', c.hiAmt, 100, 'number') + ' 元</div>';
       c.campaigns.forEach(function (cp, ci) {
         const P = 'campaigns.' + ci + '.';
         h += '<div style="border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; background:#FFFDF9;">' +
