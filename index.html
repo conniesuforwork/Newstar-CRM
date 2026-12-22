@@ -1461,7 +1461,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.8<span id="verNote" style="display:none;">（同單抵扣算進付清）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.9<span id="verNote" style="display:none;">（活動組數先顯示上次結果、0800 不再變 800）</span></div>
   </div>
 
   <script>
@@ -1481,7 +1481,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v59.8';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v59.9';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -3746,8 +3746,15 @@
       try { pgHead_(); } catch (e) {}
     }
     // 個人
+    // 活動組數：先顯示上次算好的結果，後端算完再換成最新
+    function actLsKey_(k) { return 'crmAct|' + FRONT_VERSION + '|' + k; }
+    function actLsGet_(k) { try { const s = localStorage.getItem(actLsKey_(k)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+    function actLsPut_(k, r) { try { localStorage.setItem(actLsKey_(k), JSON.stringify(r)); } catch (e) {} }
     function loadActMine_(name) {
-      api().withSuccessHandler(function (r) { renderActMine_(r); }).withFailureHandler(function () {
+      const lk = 'mine|' + name;
+      const old = actLsGet_(lk);
+      if (old) { try { renderActMine_(old); } catch (e) {} }
+      api().withSuccessHandler(function (r) { actLsPut_(lk, r); renderActMine_(r); }).withFailureHandler(function () {
         const b = document.getElementById('actMineCard'); if (b) b.innerHTML = '';
         actGroupShow_(false);
       }).getActMine({ name: name });
@@ -3789,7 +3796,10 @@
     let actTeam = null, actOpen = {}, actArgs = null;
     function loadActTeam_(month, scope) {
       actArgs = { month: month, scope: scope };
-      api().withSuccessHandler(function (r) { actTeam = r; renderActTeam_(); }).withFailureHandler(function () {
+      const lk = 'team|' + month + '|' + scope;
+      const old = actLsGet_(lk);
+      if (old) { actTeam = old; try { renderActTeam_(); } catch (e) {} }
+      api().withSuccessHandler(function (r) { actLsPut_(lk, r); if (actArgs && actArgs.month === month && actArgs.scope === scope) { actTeam = r; renderActTeam_(); } }).withFailureHandler(function () {
         const b = document.getElementById('actTeamCard'); if (b) b.innerHTML = '';
         actGroupShow_(false);
       }).getActTeam(actArgs);
