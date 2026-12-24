@@ -966,6 +966,7 @@
     /* 頁面很短時，底下不要露出白色 */
     html:has(body.ui2) { background: #FBF8F2; }
     @media (min-width: 1024px) { body.ui2 { background: #FBF8F2; } body.ui2 .app-frame { min-height: 100vh; } }
+    .act-copy-tip { margin: 8px 0 2px; padding: 8px 12px; border-radius: 10px; background: #FBF3E2; border: 1px dashed #C9A15A; color: #6B4E1E; font-size: 13px; }
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -1461,7 +1462,7 @@
       <button class="link-btn" onclick="doLogout_('已登出')">登出</button>
     </div>
     <div style="text-align:center; padding:10px 0 0;"><button class="link-btn" id="uiToggle" style="display:none;" onclick="toggleUi_()"></button></div>
-    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v59.9<span id="verNote" style="display:none;">（活動組數先顯示上次結果、0800 不再變 800）</span></div>
+    <div style="text-align:center; font-size:12px; color:var(--text-muted); padding:14px 0 4px;">程式版本 v60.0<span id="verNote" style="display:none;">（活動可複製）</span></div>
   </div>
 
   <script>
@@ -1481,7 +1482,7 @@
     const CRM_API_URL = 'https://script.google.com/macros/s/AKfycbyoYGsAUi7eAZZtO3a2qbdqGhLcbMO1Gz0y3GHupxGqj8scsFvDNQ1PF2Hj-rPEuXcg_A/exec';
 
     // 統一呼叫伺服器：在 Apps Script 裡用 google.script.run，在 GitHub 用網路請求（失敗自動重試 2 次）
-    const FRONT_VERSION = 'v59.9';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
+    const FRONT_VERSION = 'v60.0';     // 要跟後端 網頁入口.gs 的 CRM_VERSION 一樣
 
     function serverRun_(fn, args, ok, fail) {
       if (window.google && google.script && google.script.run) {
@@ -3887,6 +3888,16 @@
       for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
       o[ks[ks.length - 1]] = v;
     }
+    // 複製活動：名稱、認法、店別、方案都帶過來；期間和「組數算到」清空，避免跟原本的重疊
+    function actCopyCamp_(ci) {
+      const src = actCfg.campaigns[ci]; if (!src) return;
+      const cp = JSON.parse(JSON.stringify(src));
+      delete cp.id; cp.from = ''; cp.to = ''; cp.countMonth = ''; cp._copied = true;
+      actCfg.campaigns.forEach(function (x) { delete x._copied; });
+      actCfg.campaigns.splice(ci + 1, 0, cp);
+      renderActCfg_();
+      setTimeout(function () { const el = document.querySelector('.act-copy-tip'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
+    }
     function renderActCfg_() {
       const box = document.getElementById('actCfgBox');
       if (!box || !actCfg) return;
@@ -3900,7 +3911,9 @@
         h += '<div style="border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; background:#FFFDF9;">' +
           '<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;"><b>' + (cp.type === 'anchor' ? '🏠' : cp.type === 'kw' ? '🔎' : '🎉') + '</b>' + inp(P + 'name', cp.name, 170) +
           '<span class="row-meta">收款期間</span>' + inp(P + 'from', cp.from, 140, 'date') + '～' + inp(P + 'to', cp.to, 140, 'date') +
+          '<button type="button" class="link-btn" onclick="actCopyCamp_(' + ci + ')">複製活動</button>' +
           '<button type="button" class="link-btn" onclick="if(confirm(\'刪除「' + esc(cp.name) + '」？\')){actCfg.campaigns.splice(' + ci + ',1); renderActCfg_();}">刪除活動</button></div>' +
+          (cp._copied ? '<div class="act-copy-tip">已複製「' + esc(cp.name) + '」的認法、店別和方案。請填<b>收款期間</b>（和需要的話「組數算到」），再按最下面的「儲存活動設定」。</div>' : '') +
           '<div class="act-cfg-row"><span class="row-meta">店別</span>' + (c.branchList || []).map(function (b) {
             const on = (cp.branches || []).indexOf(b) !== -1;
             return '<label class="act-br"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="actBr_(' + ci + ', \'' + esc(b) + '\', this.checked)"> ' + esc(String(b).replace('診所', '')) + '</label>';
